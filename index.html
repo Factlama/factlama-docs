@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="FactLama's product philosophy, architecture, API reference, operations and architecture decisions.">
+<title>FactLama Handbook</title>
+<style>
+:root{color-scheme:light;--paper:#f7f6ef;--card:#fffef9;--ink:#162a28;--muted:#4e6460;--line:#d5dfd8;--green:#166755;--dark:#172f2f;--cyan:#9dedcc;--soft:#e6f0e9;--gold:#795215;--gold-bg:#f8eed4;--code:#183231;--heading:Georgia,"Times New Roman",serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:5.8rem}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.64}
+a{color:var(--green);text-underline-offset:.19em}
+a:hover{color:var(--ink)}
+:focus-visible{outline:2px solid #19856f;outline-offset:4px;border-radius:2px}
+h1,h2,h3,h4,p{margin:0 0 .9rem}
+h1,h2,h3{line-height:1.12}
+h1,h2{font-family:var(--heading);font-weight:500;letter-spacing:-.038em}
+h1{font-size:clamp(3.5rem,7vw,6.75rem);margin:0 0 .8rem}
+h2{font-size:clamp(2.25rem,4vw,3.7rem);margin:0 0 1rem}
+h3{font-size:1.22rem;margin-top:1.55rem}
+h4{line-height:1.35}
+ul,ol{padding-inline-start:1.35rem;margin:.6rem 0 1rem}
+li+li{margin-top:.42rem}
+code,pre,.mono{font-family:var(--mono)}
+code{font-size:.88em;overflow-wrap:anywhere;background:var(--soft);padding:.13em .28em;border-radius:4px}
+pre{margin:0;overflow:auto;padding:1rem 1.2rem;line-height:1.55;font-size:.82rem;tab-size:2}
+pre code{background:transparent;padding:0;font-size:inherit;overflow-wrap:normal}
+img{max-width:100%}
+[hidden]{display:none!important}
+.skip{position:absolute;z-index:20;top:.45rem;left:1rem;transform:translateY(-200%);background:var(--card);padding:.55rem 1rem}
+.skip:focus{transform:none}
+.topbar{position:sticky;top:0;z-index:5;background:var(--dark);color:#edf9f3;border-bottom:1px solid #3b5754}
+.topbar a{color:inherit;text-decoration:none}
+.topbar a:hover,.topbar a:focus-visible{color:var(--cyan)}
+.top-inner{max-width:1440px;margin:auto;min-height:4.15rem;display:flex;align-items:center;justify-content:space-between;gap:1.25rem;padding:.65rem clamp(1rem,4vw,3.4rem)}
+.wordmark{font-weight:750;font-size:1.12rem;letter-spacing:-.035em;display:flex;align-items:center;gap:.7rem}
+.mark{width:1.2rem;height:1.2rem;border:2px solid var(--cyan);transform:rotate(45deg);display:inline-grid;place-items:center;border-radius:3px}
+.mark::after{content:"";width:.35rem;height:.35rem;background:var(--cyan);border-radius:1px}
+.top-links{display:flex;flex-wrap:wrap;gap:.45rem 1.15rem;font-size:.84rem}
+.hero{background:var(--dark);color:#f5f8eb}
+.hero-inner{max-width:1440px;margin:auto;display:grid;grid-template-columns:1.04fr .96fr;align-items:center;gap:clamp(1.7rem,6vw,6rem);padding:clamp(2.75rem,6vw,6rem) clamp(1rem,4vw,3.4rem)}
+.kicker{color:var(--cyan);font-size:.78rem;font-family:var(--mono);margin:0 0 .85rem}
+.hero-lede{max-width:34rem;color:#d5e8df;font-size:clamp(1.04rem,1.8vw,1.25rem)}
+.hero-links{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin-top:1.65rem}
+.button{display:inline-flex;align-items:center;min-height:2.65rem;border:1px solid #54746d;border-radius:5px;padding:.35rem .9rem;text-decoration:none;font-size:.87rem;font-weight:650;color:#f6fcf3}
+.button:hover{background:#294944;color:white}
+.button.primary{background:var(--cyan);color:#162e2b;border-color:var(--cyan)}
+.button.primary:hover{background:#c2fae3;color:#162e2b}
+.hero-map{padding:clamp(1rem,2vw,1.6rem);border:1px solid #567771;border-radius:12px;background:#203e3b}
+.hero-map p{font-size:.86rem;margin:0;color:#cce0d7}
+.hero-map ol{list-style:none;padding:0;margin:.9rem 0 0;counter-reset:flow}
+.hero-map li{display:grid;grid-template-columns:2.2rem 1fr;gap:.65rem;counter-increment:flow;padding:.8rem 0;border-top:1px solid #45625c}
+.hero-map li:last-child{padding-bottom:.2rem}
+.hero-map li::before{content:"0" counter(flow);font-family:var(--mono);font-size:.83rem;color:var(--cyan);padding-top:.16rem}
+.hero-map a{color:#f4f9f0;font-weight:680;text-decoration:none}
+.hero-map a:hover{text-decoration:underline}
+.shell{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:13.6rem minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem);padding:0 clamp(1rem,4vw,3.4rem)}
+.sidebar{position:sticky;top:5rem;align-self:start;max-height:calc(100vh - 5.4rem);overflow:auto;padding:1.8rem .85rem 1.1rem 0;border-right:1px solid var(--line)}
+.sidebar nav{display:grid;gap:.08rem}
+.sidebar a{color:var(--muted);text-decoration:none;font-size:.88rem;padding:.4rem .75rem;border-left:2px solid transparent;line-height:1.32}
+.sidebar a:hover,.sidebar a[aria-current="location"]{color:var(--green);background:var(--soft);border-left-color:var(--green)}
+.sidebar-title{margin:0 0 .55rem .75rem;font-weight:700;font-size:.79rem}
+.mobile-nav{display:none}
+main{min-width:0;padding-bottom:3rem}
+section.chapter{padding:clamp(2.55rem,6vw,4.65rem) 0;border-bottom:1px solid var(--line)}
+.lede{font-size:1.12rem;color:var(--muted);max-width:76ch}
+.prose{max-width:83ch}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;margin:1.2rem 0}
+.card{background:var(--card);border:1px solid var(--line);padding:1.1rem 1.2rem;border-radius:8px;min-width:0}
+.card h3,.card h4{margin:0 0 .5rem}
+.card p:last-child,.callout p:last-child{margin-bottom:0}
+.callout{border-left:4px solid var(--green);padding:.85rem 1rem;background:var(--soft);margin:1rem 0;border-radius:0 6px 6px 0}
+.callout.gated{background:var(--gold-bg);border-color:#ac7827;color:#4b3c21}
+.tag{display:inline-block;font-size:.74rem;font-weight:700;letter-spacing:.015em;line-height:1.35;padding:.19rem .49rem;border-radius:4px;background:var(--soft);color:#174e40;white-space:nowrap}
+.tag.amber{background:var(--gold-bg);color:var(--gold)}
+.tag.neutral{background:#e9ece8;color:#425850}
+.source{font-size:.84rem;color:var(--muted);margin:.85rem 0 0}
+.source a{margin-right:.5rem}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:7px;background:var(--card);margin:1rem 0 1.2rem}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.875rem;line-height:1.52}
+th,td{padding:.63rem .8rem;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--soft);color:#23463d;font-weight:700}
+tbody tr:last-child td{border-bottom:0}
+td:first-child{min-width:6rem}
+.table-wrap:focus-visible{outline-offset:2px}
+.endpoint th:nth-child(2){min-width:14rem}
+.endpoint td:nth-child(2){overflow-wrap:anywhere}
+.method{font-family:var(--mono);font-weight:700;color:#1f5b50;font-size:.76rem}
+.snippet{border:1px solid #315451;border-radius:7px;overflow:hidden;background:var(--code);color:#ecf9f1;margin:.85rem 0 1.2rem}
+.snippet-bar{min-height:2.45rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem;color:#dae9dd;border-bottom:1px solid #3c5956;padding:.25rem .78rem;font-size:.79rem}
+.snippet button{background:#2c4d48;color:#fff;border:1px solid #69837d;border-radius:4px;padding:.18rem .51rem;cursor:pointer;font:inherit}
+.snippet button:hover{background:#395c54}
+figure{margin:1.2rem 0}
+.figcap{font-size:.83rem;color:var(--muted);margin-top:.65rem}
+.arch{padding:1rem;border:1px solid var(--line);border-radius:9px;background:#eef4ed}
+.arch-start{max-width:27rem;margin:0 auto;text-align:center}
+.arch-node{display:block;padding:.65rem .75rem;border:1px solid #9bb9aa;background:#fffef9;border-radius:5px;color:var(--ink);text-decoration:none;line-height:1.35}
+.arch-node strong{display:block;color:var(--green)}
+.arch-node span{font-size:.82rem;color:var(--muted)}
+.arch-node:hover{border-color:var(--green);background:#f6fcf6}
+.arch-connector,.flow-edge{display:block;font-size:.75rem;color:#3e645a;text-align:center;padding:.32rem}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.lane{border:1px dashed #9bb9aa;padding:.65rem;min-width:0;border-radius:7px}
+.lane-title{font-size:.87rem;font-weight:750;margin:0 0 .45rem}
+.flow-chain{display:grid;grid-template-columns:1fr;gap:.25rem}
+.bridge{text-align:center;border-block:1px solid #becfc5;margin:.85rem 0;padding:.55rem .3rem;font-size:.83rem;color:#234c42}
+.arch-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.stage-flow{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:1rem 0;color:var(--muted);font-size:.82rem}
+.stage-flow strong{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:.29rem .57rem;color:var(--ink)}
+.adr-tools{display:flex;align-items:end;gap:.7rem;flex-wrap:wrap;margin:1rem 0}
+.adr-tools label{display:grid;flex:1 1 15rem;gap:.3rem;font-size:.87rem;font-weight:650}
+.adr-tools input{min-width:0;max-width:32rem;border:1px solid #7a968b;border-radius:5px;padding:.55rem .7rem;background:var(--card);color:var(--ink);font:inherit}
+.adr-count{font-size:.82rem;color:var(--muted);padding-bottom:.55rem}
+.adr-list{border-top:1px solid var(--line)}
+.adr-list details{border-bottom:1px solid var(--line);padding:.72rem .5rem}
+.adr-list summary{font-weight:660;cursor:pointer}
+.adr-list summary:hover{color:var(--green)}
+.adr-list .adr-id{color:var(--green);font-size:.79rem;margin:0 .35rem}
+.adr-list details p{margin:.5rem 0 .3rem 1rem;max-width:79ch}
+.footer{background:var(--dark);color:#dfebe3;font-size:.85rem;padding:1.25rem clamp(1rem,4vw,3.4rem)}
+.footer-inner{max-width:1340px;margin:auto;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.footer a{color:var(--cyan)}
+@media(max-width:880px){
+  html{scroll-padding-top:5.1rem}
+  .shell{display:block}.sidebar{display:none}
+  .mobile-nav{display:block;margin-top:1rem;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.55rem .75rem}
+  .mobile-nav summary{font-size:.88rem;font-weight:700;cursor:pointer}
+  .mobile-nav nav{display:flex;gap:.35rem .9rem;flex-wrap:wrap;font-size:.86rem;padding:.6rem 0 .15rem}
+}
+@media(max-width:650px){
+  .hero-inner,.cards,.arch-foot{grid-template-columns:1fr}
+  .hero-inner{gap:1.4rem}.top-links{gap:.35rem .75rem}.top-links a:first-child{display:none}
+  .split{gap:.4rem}.arch{padding:.52rem}.lane{padding:.35rem}.arch-node{padding:.47rem .42rem}.arch-node span{font-size:.75rem}
+  th,td{padding:.54rem .62rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+  .topbar,.hero-links,.sidebar,.mobile-nav,.snippet button,.adr-tools,.footer{display:none!important}
+  .shell,.hero-inner{display:block;padding:0}
+  .hero,body,.snippet{background:white;color:#151515}
+  .hero-map{display:none}.kicker,.hero-lede,pre code,.snippet-bar{color:#151515}
+  section.chapter{padding:1.3rem 0;break-inside:auto}
+  h2,h3{break-after:avoid}
+  .card,figure,.snippet{break-inside:avoid}
+  .table-wrap{overflow:visible}pre{white-space:pre-wrap}
+  .adr-list details:not([open]) p{display:block}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to documentation</a>
+<header class="topbar">
+    <div class="top-inner">
+      <a class="wordmark" href="#top" aria-label="FactLama handbook home"><span class="mark" aria-hidden="true"></span>FactLama</a>
+      <nav class="top-links" aria-label="Primary">
+        <a href="#architecture">Architecture</a><a href="#api">API</a><a href="#decisions">ADR index</a>
+      </nav>
+    </div>
+</header>
+  <div class="hero">
+    <div class="hero-inner">
+      <div>
+        <p class="kicker">Product and engineering handbook</p>
+        <h1>FactLama</h1>
+        <p class="hero-lede">Check AI answers against evidence, then trace what happened across generation, retrieval, tools, and verification.</p>
+        <div class="hero-links"><a class="button primary" href="#quickstart">Run FactLama locally</a><a class="button" href="#architecture">Explore the architecture</a></div>
+      </div>
+      <div class="hero-map" aria-label="FactLama in three steps">
+        <p>From an answer to an investigation</p>
+        <ol>
+          <li><div><a href="#reliability">Verify an answer</a><p>Submit the answer, its evidence, and the scope in which it was generated.</p></div></li>
+          <li><div><a href="#observability">Correlate telemetry</a><p>Connect evaluation metadata to the application's trace and generation context revision.</p></div></li>
+          <li><div><a href="#dashboard">Investigate a finding</a><p>Follow the request into its trace, claims, policy decision, and authorized content.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+<div class="shell">
+  <aside class="sidebar">
+    <p class="sidebar-title">In this handbook</p>
+    <nav aria-label="Handbook contents">
+      <a href="#philosophy">Product philosophy</a>
+      <a href="#quickstart">Quickstart</a>
+      <a href="#architecture">System architecture</a>
+      <a href="#reliability">Reliability</a>
+      <a href="#observability">Observability and SDK</a>
+      <a href="#api">API reference</a>
+      <a href="#configuration">Configuration</a>
+      <a href="#judges">Judges and budgets</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#logs">Log exploration</a>
+      <a href="#governance">Data and privacy</a>
+      <a href="#operations">Deploy and operate</a>
+      <a href="#extensions">Extend FactLama</a>
+      <a href="#decisions">Decisions</a>
+    </nav>
+  </aside>
+  <details class="mobile-nav"><summary>In this handbook</summary><nav aria-label="Mobile handbook contents">
+    <a href="#philosophy">Philosophy</a><a href="#quickstart">Quickstart</a><a href="#architecture">Architecture</a><a href="#reliability">Reliability</a><a href="#observability">Observability and SDK</a><a href="#api">API</a><a href="#configuration">Configuration</a><a href="#judges">Judges</a><a href="#dashboard">Dashboard</a><a href="#logs">Logs</a><a href="#governance">Data and privacy</a><a href="#operations">Operations</a><a href="#extensions">Extensions</a><a href="#decisions">26 ADRs</a>
+  </nav></details>
+  <main id="main">
+    <section class="chapter" id="philosophy">
+      <h2>Product philosophy</h2>
+      <p class="lede">FactLama gives application teams a structured answer to two questions. How well is this AI answer supported by the supplied evidence? What happened in the application when the answer was produced?</p>
+      <div class="cards">
+        <article class="card"><h3>Evidence before action</h3><p>Evaluate individual claims against the evidence available to the application. Keep the finding, cited evidence IDs, and rationale code together. The application can use the resulting policy recommendation to continue, retrieve again, regenerate, clarify, block, or request human review.</p></article>
+        <article class="card"><h3>Uncertainty stays visible</h3><p>Distinguish a contradiction, missing support, insufficient evidence, and an evaluator that could not finish. Preserve stage coverage and provenance so incidents have an explainable cause.</p></article>
+        <article class="card"><h3>Telemetry is independent</h3><p>Collect operational metadata with OpenTelemetry. Verification is an explicit interaction. An application can instrument its requests, call Reliability, or use both and correlate them.</p></article>
+        <article class="card"><h3>Bounded evaluation and capture</h3><p>Use a local baseline, govern any external judging with explicit approval and budgets, and give raw content separate capture, release, retention, and auditing controls.</p></article>
+      </div>
+      <div class="callout"><strong>Example</strong><p>A support assistant asserts that a customer qualifies for a plan. Evidence supports the income requirement and contradicts the account-age requirement. Reliability returns separate claim findings. The trace shows which retrieval result or tool response led to the contradiction, and the application decides how to handle it.</p></div>
+      <h3>Release snapshot · 6 December 2026</h3>
+      <div class="table-wrap" role="region" aria-label="Release snapshot" tabindex="0"><table>
+        <thead><tr><th scope="col">Capability</th><th scope="col">Status</th><th scope="col">What it means for deployment</th></tr></thead>
+        <tbody>
+          <tr><td>Claim verification, synchronous and durable</td><td><span class="tag">Released</span></td><td>Submit an answer with its evidence and get per-claim findings, cited evidence IDs, rationale codes and a policy recommendation. Call it inline or queue a durable job that survives worker restarts under bounded retries and deadlines. Evaluation runs on FactLama's own evaluators, with no external model calls.</td></tr>
+          <tr><td>Trace correlation and dashboard investigation</td><td><span class="tag">Released</span></td><td>Send OpenTelemetry traces, correlate them with evaluations by interaction, trace and evaluation ID, and investigate a trace, its claim findings and its usage in the dashboard.</td></tr>
+          <tr><td>Self-hosted deployment</td><td><span class="tag">Released</span></td><td>One Compose stack brings up every service, database, migration and the dashboard. It needs three sibling checkouts today; published container images that remove them are planned.</td></tr>
+          <tr><td>Claim content investigation</td><td><span class="tag">Released</span></td><td>Off by default. Opt in and FactLama captures the original claim, evidence and citations encrypted, releases them only to a separately authorized caller, and writes an audit record in the same transaction as every release. Captured snapshots are deleted once their retention window expires.</td></tr>
+          <tr><td>Log exploration</td><td><span class="tag">Enabled in demo</span></td><td>Service and environment discovery, encrypted message storage, and audited bounded search. This stack's demo configuration captures message bodies &mdash; template-rendered values only, never free text &mdash; and a single setting turns capture off. The deployment stays fenced until an operator bootstrap admits traffic. Verified in Chrome; other browser engines are not yet verified, and enabling capture on a real deployment needs an operator record of telemetry backup retention.</td></tr>
+          <tr><td>External LLM judges and spend limits</td><td><span class="tag amber">Built, not enabled here</span></td><td>Selective escalation to approved provider models, with per-attempt token, request and cost bounds, a per-evaluation ledger, and reservations against an application-owned budget authority. Verified end to end against synthetic providers and authorities. Enabling it needs the deployment to register approved provider profiles, credentials and spending ceilings, which this stack does not ship yet; until then every entrypoint starts unmetered and makes no external model calls.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="chapter" id="quickstart">
+      <h2>Quickstart</h2>
+      <p class="lede">Use Docker Compose v2 and three sibling checkouts. The local profile starts PostgreSQL, runs both migration sets, and exposes the APIs and dashboard.</p>
+      <div class="snippet"><div class="snippet-bar">Terminal · create the local stack</div><pre><code>mkdir -p factlama-workspace
+cd factlama-workspace
+git clone https://github.com/Factlama/factlama-deploy.git
+git clone https://github.com/Factlama/factlama-reliability.git
+git clone https://github.com/Factlama/factlama-observability.git
+cd factlama-deploy
+cp .env.example .env
+docker compose up -d --build
+docker compose ps
+python3 smoke_test.py</code></pre></div>
+      <p class="prose">The demo credential is <code>demo-key</code> for <code>demo-project</code> and <code>demo-app</code>. Use it with the local profile. Set separate deployment credentials and keys for other environments.</p>
+      <div class="table-wrap" role="region" aria-label="Local service addresses" tabindex="0"><table>
+        <thead><tr><th scope="col">Service</th><th scope="col">Compose address</th><th scope="col">Use</th></tr></thead>
+        <tbody><tr><td>Reliability API</td><td><code>http://localhost:8000</code></td><td>Verify an answer or manage a verification job.</td></tr>
+        <tr><td>Collector</td><td><code>http://localhost:8001</code></td><td>Send OTLP/HTTP telemetry.</td></tr>
+        <tr><td>Query API</td><td><code>http://localhost:8002</code></td><td>Read scoped traces, evaluations, and aggregates.</td></tr>
+        <tr><td>Dashboard</td><td><code>http://localhost:3010</code></td><td>Open the UI and enter the demo bearer credential in Settings.</td></tr></tbody>
+      </table></div>
+      <h3>Verify a single claim</h3>
+      <div class="snippet"><div class="snippet-bar">Terminal · synchronous verification</div><pre><code>curl --fail-with-body -sS http://localhost:8000/v0.1/verifications \
+  -H 'Authorization: Bearer demo-key' \
+  -H 'Content-Type: application/json' \
+  --data-binary @- &lt;&lt;'JSON'
+{
+  "schema_version": "0.1",
+  "request_id": "handbook-sync-001",
+  "project_id": "demo-project",
+  "application_id": "demo-app",
+  "answer": "Paris is the capital of France.",
+  "claims": [{"claim_id": "c1", "text": "Paris is the capital of France."}],
+  "evidence": [{"evidence_id": "e1", "content": "Paris is the capital of France."}]
+}
+JSON</code></pre></div>
+      <p class="prose">Read the overall <code>status</code> and <code>verdict</code>, then the individual claim verdict and evidence IDs. The smoke test submits a durable job and checks the resulting Observability link. Use its data to exercise the dashboard's request-to-evaluation path.</p>
+      <p class="source"><a href="https://github.com/Factlama/factlama-deploy">Compose deployment guide</a><a href="#api">Full API walkthrough</a><a href="#configuration">Configuration reference</a></p>
+    </section>
+
+    <section class="chapter" id="architecture">
+      <h2>System architecture</h2>
+      <p class="lede">Reliability evaluates a response. Observability receives and queries operational metadata. Architecture owns the versioned contracts and decisions that let the services evolve independently.</p>
+      <figure>
+        <div class="arch" aria-label="FactLama service and data flow">
+          <div class="arch-start"><a class="arch-node" href="#quickstart"><strong>Application and SDK</strong><span>Answer, supplied evidence, and request context</span></a></div>
+          <div class="arch-connector">Verification JSON ↓ &nbsp; · &nbsp; ↓ OTLP/HTTP spans and logs</div>
+          <div class="split">
+            <div class="lane"><p class="lane-title">Reliability</p><div class="flow-chain">
+              <a class="arch-node" href="#api-reliability"><strong>Verification API</strong><span>Tenant authentication and request validation</span></a>
+              <span class="flow-edge">↓ Sync evaluation or encrypted durable job</span>
+              <a class="arch-node" href="#reliability"><strong>Verifier and Worker</strong><span>Claim assessment, policy, and result provenance</span></a>
+              <span class="flow-edge">↓ Durable result and outbox</span>
+              <a class="arch-node" href="#governance"><strong>Reliability PostgreSQL</strong><span>Jobs, results, outbox, optional InteractionStore</span></a>
+            </div></div>
+            <div class="lane"><p class="lane-title">Observability</p><div class="flow-chain">
+              <a class="arch-node" href="#api-collector"><strong>Collector</strong><span>Authenticate, normalize, and admit telemetry</span></a>
+              <span class="flow-edge">↓ Spans, event summaries, and scoped logs</span>
+              <a class="arch-node" href="#observability"><strong>Telemetry PostgreSQL</strong><span>Correlations, projections, optional LogContentStore</span></a>
+              <span class="flow-edge">↓ Scoped queries</span>
+              <a class="arch-node" href="#dashboard"><strong>Query API and Dashboard</strong><span>Request, trace, evaluation, claim, and log views</span></a>
+            </div></div>
+          </div>
+          <p class="bridge"><strong>Cross-service link</strong> · The Reliability outbox delivers metadata-only <code>ReliabilityEvent</code> records to the Collector. Trace and evaluation identifiers join authorized views.</p>
+          <div class="arch-foot">
+            <a class="arch-node" href="#judges"><strong>Judge and budget authority</strong><span>Optional, release-gated path from Verifier</span></a>
+            <a class="arch-node" href="#log-lifecycle"><strong>LogLifecycleAuthority</strong><span>Independent state for log admission and restore</span></a>
+            <a class="arch-node" href="#decisions"><strong>Architecture repository</strong><span>Contracts, ADRs, deployment, and validation</span></a>
+          </div>
+        </div>
+        <figcaption class="figcap">The single Compose deployment runs Reliability and telemetry databases on one local PostgreSQL instance, with lifecycle authority on a separate instance outside telemetry restores.</figcaption>
+      </figure>
+      <div class="table-wrap" role="region" aria-label="Repository ownership" tabindex="0"><table>
+        <thead><tr><th scope="col">Repository</th><th scope="col">Owns</th><th scope="col">Where to start</th></tr></thead>
+        <tbody>
+          <tr><td>Architecture <span class="mono">(private)</span></td><td>Shared schemas, ADRs, privacy, component docs, and conformance fixtures.</td><td>Not published; this handbook is its public surface.</td></tr>
+          <tr><td><a href="https://github.com/Factlama/factlama-reliability">Reliability</a></td><td>Verification, policy, provider integration, jobs, outbox, and authorized interaction snapshots.</td><td><code>api/</code>, <code>core/</code>, <code>judges/</code>, <code>worker/</code>, <code>storage/</code></td></tr>
+          <tr><td><a href="https://github.com/Factlama/factlama-observability">Observability</a></td><td>SDK, telemetry ingestion, Query APIs, log lifecycle, and React dashboard.</td><td><code>sdk/</code>, <code>collector/</code>, <code>query/</code>, <code>lifecycle/</code>, <code>dashboard/</code></td></tr>
+          <tr><td><a href="https://github.com/Factlama/factlama-deploy">Deploy</a></td><td>The complete Compose stack, configuration reference, operator bootstrap, and smoke test.</td><td><code>docker-compose.yml</code>, <code>.env.example</code></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="chapter" id="reliability">
+      <h2>Reliability</h2>
+      <p class="lede">Evaluate supplied material and return the findings, overall outcome, and the steps that produced them.</p>
+      <ol class="prose">
+        <li>Authenticate the caller and check project/application access, request shape, size, and applicable execution bounds.</li>
+        <li>Use explicit claims when supplied, otherwise extract claims from the answer. Associate supplied evidence, citations, and any instruction or tool context under their own contracts.</li>
+        <li>Run the baseline assessor. An approved selective configuration may request a separate one-claim judgment for eligible claims.</li>
+        <li>Validate judgment shape and citation membership. Preserve both baseline and separate judge disposition where selective routing is active.</li>
+        <li>Aggregate supported measurements, report abstention or partial coverage where applicable, and evaluate the policy. Record the evaluator, model and configuration revisions, and contributing attempts.</li>
+      </ol>
+      <div class="table-wrap" role="region" aria-label="Reliability output vocabulary" tabindex="0"><table>
+        <thead><tr><th scope="col">Output</th><th scope="col">How to read it</th></tr></thead>
+        <tbody>
+          <tr><td>Claim verdict</td><td><code>SUPPORTED</code>, <code>CONTRADICTED</code>, <code>UNSUPPORTED</code>, <code>INSUFFICIENT_EVIDENCE</code>, or a non-applicable or disputed state where relevant.</td></tr>
+          <tr><td>Evaluation result</td><td><code>status</code> describes completion. <code>verdict</code> expresses the overall assessment. A successful HTTP response can carry an abstention. A durable job's <code>FAILED</code> state describes an operational failure.</td></tr>
+          <tr><td>Scores</td><td>Read each score's status and calibration class. The hallucination-risk score is an observed assessment ratio under its contract. Comparisons need measured coverage and calibration compatibility.</td></tr>
+          <tr><td>Policy decision</td><td>Rule ID, policy version, bounded input tokens, timestamp, mode, and action explain the recommendation. Applying it in the end-user workflow is the caller's responsibility.</td></tr>
+          <tr><td>Provenance</td><td>Record the original app context revision, generation prompt revision where supplied, evaluator/model/configuration, judge prompt and schema revisions, attempt times, and usage. These identify different changes.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Version the context that produced the answer</h3>
+      <p class="prose">Set <code>application_context_version</code> to a stable opaque identifier for the effective instructions, prompt assembly, and retrieval settings. Use 1–128 ASCII letters, digits, dots, underscores, or hyphens, starting with a letter or digit. Capture it when the answer is generated and carry the original revision into retries and re-evaluations. Use <code>prompt_version</code> for the generation prompt's own revision. The ADR-026 path preserves context revisions in result provenance, durable metadata events, scoped Query reads, and content-free completion logs. Omission represents unknown historical attribution.</p>
+      <p class="source"><a href="#adr-023">Policy decision provenance</a><a href="#adr-026">Selective judges and context attribution</a></p>
+    </section>
+
+    <section class="chapter" id="observability">
+      <h2>Observability and SDK</h2>
+      <p class="lede">Instrument an AI request with OpenTelemetry and send verification separately. The Collector normalizes telemetry, enforces tenant scope, and stores the records that Query and the dashboard read.</p>
+      <div class="cards">
+        <article class="card"><h3>Application SDK</h3><p>The Python client exposes <code>llm_span()</code>, <code>retrieval_span()</code>, and <code>tool_span()</code> around your existing calls. Use <code>verify()</code> or <code>submit_verification()</code> when you want an evaluation. <code>METADATA_ONLY</code> is the SDK default. <code>NONE</code> suppresses SDK emission. Flush or close the bounded queue at shutdown.</p></article>
+        <article class="card"><h3>Collector</h3><p>Accepts OTLP/HTTP Protobuf spans and logs and authenticated internal Reliability events. Normalizes spans using semantic convention version <code>1.37.0</code> and mapping version <code>factlama-genai-1</code>. OTLP responses can report partial acceptance.</p></article>
+        <article class="card"><h3>Worker and outbox</h3><p>The worker claims encrypted jobs with leases and fencing, stores a terminal result and its event together, and delivers the event at least once. Stable event IDs let the Collector deduplicate delivery. The independent cleanup process enforces execution-input expiry.</p></article>
+        <article class="card"><h3>Query and correlation</h3><p>Tenant-scoped joins link interactions, traces, spans, evaluations, and claim findings. Query serves projected metadata and reports absent projections as unavailable. Cursor-bound lists and calibration-aware aggregates drive the dashboard.</p></article>
+      </div>
+      <h3>Send traces and evaluate from Python</h3>
+      <p class="prose">From the <code>factlama-observability</code> checkout, install the SDK extra into your application's Python environment. The example below assumes the demo stack is running.</p>
+      <div class="snippet"><div class="snippet-bar">Terminal · install the SDK and set the demo key</div><pre><code>python -m pip install -e '.[sdk]'
+export FACTLAMA_SDK_API_KEY=demo-key</code></pre></div>
+      <div class="snippet"><div class="snippet-bar">Python · generation telemetry and explicit verification</div><pre><code>import os
+from sdk.client import FactLamaClient
+from sdk.config import FactLamaConfig
+
+client = FactLamaClient(FactLamaConfig(
+    collector_url="http://localhost:8001",
+    reliability_api_url="http://localhost:8000",
+    api_key=os.environ["FACTLAMA_SDK_API_KEY"],
+    project_id="demo-project",
+    application_id="demo-app",
+    service_name="support-assistant",
+))
+try:
+    with client.llm_span(provider="demo", model="synthetic") as generation:
+        answer = "Paris is the capital of France."
+    result = client.verify({
+        "schema_version": "0.1",
+        "request_id": "sdk-handbook-001",
+        "project_id": "demo-project",
+        "application_id": "demo-app",
+        "trace_id": generation.trace_id,
+        "interaction_id": generation.interaction_id,
+        "answer": answer,
+        "evidence": [{"evidence_id": "e1", "content": answer}],
+    })
+    print(result.result["evaluation_id"])
+finally:
+    client.close()</code></pre></div>
+      <p class="prose">For a trace with a durable evaluation event, use <code>submit_verification(request, idempotency_key=...)</code> with the authorized execution policy below, then poll <code>get_verification_job(job_id)</code>. The ordinary synchronous API returns the result directly. An opted-in InteractionStore capture is a separate write path. A collector outage affects telemetry delivery, while a failed verification call is reported to your application.</p>
+      <p class="source"><a href="https://github.com/Factlama/factlama-observability/tree/main/examples">Application examples</a><a href="#adr-021">Correlation contract</a></p>
+    </section>
+
+    <section class="chapter" id="api">
+      <h2>API reference</h2>
+      <p class="lede">Send a scoped <code>Authorization: Bearer …</code> credential. JSON requests use <code>Content-Type: application/json</code> and the applicable v0.1 schema. The credential establishes tenant identity. Project and application fields narrow its scope.</p>
+      <h3 id="api-reliability">Reliability API</h3>
+      <div class="table-wrap" role="region" aria-label="Reliability endpoints" tabindex="0"><table class="endpoint">
+      <thead><tr><th scope="col">Method</th><th scope="col">Path</th><th scope="col">Behavior</th></tr></thead><tbody>
+      <tr><td class="method">POST</td><td><code>/v0.1/verifications</code></td><td><code>200</code> with an immediate <code>VerificationResult</code>.</td></tr>
+      <tr><td class="method">POST</td><td><code>/v0.1/verification-jobs</code></td><td><code>202</code> with a job handle. Requires <code>Idempotency-Key</code> and separately authorized encrypted execution input storage.</td></tr>
+      <tr><td class="method">GET</td><td><code>/v0.1/verification-jobs/{job_id}</code></td><td>Read job state, attempt count, and the result link when available.</td></tr>
+      <tr><td class="method">POST</td><td><code>/v0.1/verification-jobs/{job_id}/cancel</code></td><td>Request cancellation and read current state. A provider call already sent may still generate usage.</td></tr>
+      <tr><td class="method">GET</td><td><code>/v0.1/verifications/{evaluation_id}</code></td><td>Read a durable governed result within authorized scope.</td></tr>
+      <tr><td class="method">GET</td><td><code>/v0.1/verifications/{evaluation_id}/claims/{claim_id}/interaction-snapshot</code></td><td>Read independently authorized, audited ADR-024 claim/evidence/citation content.</td></tr>
+      </tbody></table></div>
+      <h4>Request and response fields</h4>
+      <p class="prose">Supply <code>schema_version</code>, <code>request_id</code>, <code>project_id</code>, <code>application_id</code>, and <code>answer</code>. Optional fields include <code>question</code>, explicit <code>claims</code>, <code>evidence</code>, <code>citations</code>, <code>instructions</code>, <code>tool_executions</code>, <code>policy</code>, <code>mode</code> (<code>FAST</code>, <code>STANDARD</code>, <code>DEEP</code>), and correlation and revision fields. A result carries the <code>evaluation_id</code>, status, verdict, claims, scores, violations, usage summary, and provenance. ADR-023 adds <code>policy_decision</code> where applicable. See the <a href="#quickstart">synchronous example</a> for a complete minimal request.</p>
+      <h4>Submit and follow a durable job</h4>
+      <div class="snippet"><div class="snippet-bar">Terminal · asynchronous verification</div><pre><code>curl --fail-with-body -sS http://localhost:8000/v0.1/verification-jobs \
+  -H 'Authorization: Bearer demo-key' \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: handbook-job-001' \
+  --data-binary @- &lt;&lt;'JSON'
+{
+  "schema_version": "0.1",
+  "request_id": "handbook-async-001",
+  "project_id": "demo-project",
+  "application_id": "demo-app",
+  "answer": "Paris is the capital of France.",
+  "evidence": [{"evidence_id": "e1", "content": "Paris is the capital of France."}],
+  "policy": {
+    "id": "handbook-demo",
+    "execution_storage": {"mode": "DURABLE_ENCRYPTED"}
+  }
+}
+JSON
+
+# Substitute the job ID from the 202 response.
+curl --fail-with-body -sS \
+  -H 'Authorization: Bearer demo-key' \
+  'http://localhost:8000/v0.1/verification-jobs/JOB_ID'</code></pre></div>
+      <p class="prose">Poll with bounded backoff. A job moves through <code>QUEUED</code>, <code>RUNNING</code>, and a terminal state of <code>SUCCEEDED</code>, <code>FAILED</code>, or <code>CANCELLED</code>. Follow <code>result_url</code> after success and inspect its actual verdict. Keep the same idempotency key on submission retries for the same canonical request. Changing the request under a used key returns <code>409 CONFLICT</code>. The correlation <code>request_id</code> has its own purpose.</p>
+
+      <h3 id="api-collector">Collector ingress</h3>
+      <div class="table-wrap" role="region" aria-label="Collector endpoints" tabindex="0"><table class="endpoint">
+      <thead><tr><th scope="col">Method</th><th scope="col">Path</th><th scope="col">Use</th></tr></thead><tbody>
+      <tr><td class="method">POST</td><td><code>/v1/traces</code></td><td>OTLP/HTTP Protobuf <code>ExportTraceServiceRequest</code>. Use <code>application/x-protobuf</code> and a scoped bearer credential.</td></tr>
+      <tr><td class="method">POST</td><td><code>/v1/logs</code></td><td>OTLP/HTTP Protobuf <code>ExportLogsServiceRequest</code>. Log lifecycle admission and producer attribution apply.</td></tr>
+      <tr><td class="method">POST</td><td><code>/internal/v0.1/reliability-events</code></td><td>Internal worker outbox receiver using workload authentication.</td></tr>
+      </tbody></table></div>
+      <p class="prose">Configure the exporter for HTTP/Protobuf and point its trace and log signals at the corresponding routes. Check the protocol response's <code>partial_success.rejected_spans</code> or <code>partial_success.rejected_log_records</code>; HTTP 200 can include per-record rejections.</p>
+
+      <h3 id="api-query">Observability Query API</h3>
+      <div class="table-wrap" role="region" aria-label="Query endpoints" tabindex="0"><table class="endpoint">
+      <thead><tr><th scope="col">Method</th><th scope="col">Path</th><th scope="col">Use</th></tr></thead><tbody>
+      <tr><td class="method">GET</td><td><code>/v0.1/ai/overview</code></td><td>Windowed activity, performance, and reliability summary.</td></tr>
+      <tr><td class="method">GET</td><td><code>/v0.1/ai/requests</code></td><td>Windowed span/request list. Follow authorized trace links.</td></tr>
+      <tr><td class="method">GET</td><td><code>/v0.1/ai/traces/{trace_id}</code></td><td>Scoped trace tree and correlated evaluation links.</td></tr>
+      <tr><td class="method">GET</td><td><code>/v0.1/ai/models</code></td><td>Operational aggregates by model and provider.</td></tr>
+      <tr><td class="method">GET</td><td><code>/v0.1/ai/evaluations</code></td><td>Paginated metadata events.</td></tr>
+      <tr><td class="method">GET</td><td><code>/v0.1/ai/evaluations/aggregates</code></td><td>Evaluation aggregates grouped by calibration class where applicable.</td></tr>
+      <tr><td class="method">GET</td><td><code>/v0.1/ai/evaluations/{evaluation_id}</code></td><td>Read the scoped metadata event and available provenance.</td></tr>
+      <tr><td class="method">GET</td><td><code>/v0.1/ai/evaluations/{evaluation_id}/claims</code></td><td>Read the bounded claim finding projection and its availability.</td></tr>
+      <tr><td class="method">GET</td><td><code>/v0.1/ai/evaluations/{evaluation_id}/claims/{claim_id}/interaction-snapshot</code></td><td>Relay the caller's credential to Reliability for content authorization and auditing.</td></tr>
+      <tr><td class="method">GET</td><td><code>/v0.1/ai/claims</code> and <code>/v0.1/ai/claims/aggregates</code></td><td>Windowed claim findings and their aggregate counts.</td></tr>
+      <tr><td class="method">GET</td><td><code>/v0.1/ai/logs/services</code></td><td>Observed service and environment discovery within authorized scope.</td></tr>
+      <tr><td class="method">POST</td><td><code>/v0.1/ai/logs/list</code></td><td>List log metadata in a supplied time window.</td></tr>
+      <tr><td class="method">POST</td><td><code>/v0.1/ai/logs/content</code></td><td>Explicit, audited read of one permitted body.</td></tr>
+      <tr><td class="method">POST</td><td><code>/v0.1/ai/logs/search</code></td><td>Authorized, bounded literal message search with scan coverage.</td></tr>
+      </tbody></table></div>
+      <p class="prose">Use <code>since</code> and <code>until</code> for supported GET windows, and scope with <code>project_id</code> and <code>application_id</code> where supported. Treat pagination cursors as opaque and preserve the endpoint's filter rules. The log POST routes use their JSON request schemas. Health endpoints <code>GET /health/live</code> and <code>GET /health/ready</code> are available on the API processes.</p>
+      <div class="snippet"><div class="snippet-bar">Terminal · read evaluation metadata</div><pre><code>curl --fail-with-body -sS \
+  -H 'Authorization: Bearer demo-key' \
+  'http://localhost:8002/v0.1/ai/evaluations?project_id=demo-project&amp;application_id=demo-app'</code></pre></div>
+      <h3>Errors and retries</h3>
+      <p class="prose">JSON errors carry <code>error.code</code>, <code>message</code>, <code>request_id</code>, and <code>retryable</code>. Common statuses are <code>400</code> for invalid input, <code>401</code> for authentication, <code>403</code> for denied scope or grants, <code>404</code> for missing or inaccessible resources, <code>409</code> for conflicts, <code>413</code> for size, <code>429</code> for quota, and <code>503</code> for unavailable dependencies or gated admission. Factual failure and judge abstention belong to the result contract.</p>
+    </section>
+
+    <section class="chapter" id="configuration">
+      <h2>Configuration</h2>
+      <p class="lede">Keep application configuration, scoped credentials, and operator policy distinct. In the reference stack, Compose maps host settings to the environment of each process.</p>
+      <div class="table-wrap" role="region" aria-label="Configuration reference" tabindex="0"><table>
+      <thead><tr><th scope="col">Area</th><th scope="col">Settings</th><th scope="col">Purpose</th></tr></thead><tbody>
+      <tr><td>Databases</td><td><code>FACTLAMA_DATABASE_URL</code></td><td>Service-local async PostgreSQL URL. Run the matching Alembic migrations before readiness.</td></tr>
+      <tr><td>Tenant authentication</td><td><code>FACTLAMA_TENANT_CREDENTIALS</code></td><td>Server-side credential-to-scope mapping. The single Compose file maps the Reliability and Observability credential sets from the environment.</td></tr>
+      <tr><td>Worker → Collector</td><td><code>FACTLAMA_OBSERVABILITY_INGRESS_URL</code>, <code>FACTLAMA_OBSERVABILITY_WORKLOAD_TOKEN</code>, <code>FACTLAMA_RELIABILITY_WORKLOAD_TOKEN</code></td><td>Configure delivery URL and matching worker/Collector workload tokens. Compose maps both token values from <code>FACTLAMA_WORKLOAD_SHARED_TOKEN</code>.</td></tr>
+      <tr><td>Execution inputs</td><td><code>FACTLAMA_EXECUTION_STORAGE_KEYS</code>, <code>FACTLAMA_EXECUTION_STORAGE_ACTIVE_KEY_ID</code>, <code>FACTLAMA_EXECUTION_INPUT_TTL_SECONDS</code></td><td>Configure encryption and expiry for the explicitly authorized durable input path. A credential also needs the <code>execution_storage_grant</code>.</td></tr>
+      <tr><td>InteractionStore</td><td><code>FACTLAMA_INTERACTION_STORE_KEYS</code>, <code>FACTLAMA_INTERACTION_STORE_ACTIVE_KEY_ID</code>, <code>FACTLAMA_INTERACTION_STORE_TTL_SECONDS</code></td><td>Dedicated keyring and finite retention. Capture and read grants are independent. Query relays to <code>FACTLAMA_RELIABILITY_API_BASE_URL</code> when configured.</td></tr>
+      <tr><td>Request and job bounds</td><td><code>FACTLAMA_MAX_BODY_BYTES</code>, <code>FACTLAMA_JOB_DEADLINE_SECONDS</code>, <code>FACTLAMA_WORKER_LEASE_SECONDS</code>, <code>FACTLAMA_WORKER_MAX_ATTEMPTS</code></td><td>Bound admission, runtime, and retries. Tune alongside worker poll, backoff, and outbox settings.</td></tr>
+      <tr><td>Telemetry bounds</td><td><code>FACTLAMA_OTLP_MAX_BODY_BYTES</code>, <code>FACTLAMA_OTLP_MAX_SPANS_PER_BATCH</code>, <code>FACTLAMA_OTLP_MAX_LOGS_PER_BATCH</code></td><td>Keep export batches inside Collector limits. Query has its own request deadlines, concurrency limits, and authenticated cursors.</td></tr>
+      <tr><td>ADR-025 lifecycle</td><td><code>FACTLAMA_LOG_AUTHORITY_DATABASE_URL</code>, <code>FACTLAMA_LOG_AUTHORITY_DEPLOYMENT_ID</code>, <code>FACTLAMA_LOG_AUTHORITY_EXPECTED_GENERATION</code>, <code>FACTLAMA_SERVICE_SCOPE_BINDINGS</code></td><td>Identify the independent authority and serving generation, and attribute observed services to the correct stored scope. See log-specific keyrings, capture templates, and cursor/audit settings in the <a href="#logs">log chapter</a>.</td></tr>
+      <tr><td>ADR-026 judge selection</td><td><code>FACTLAMA_APPLICATION_JUDGE_PROFILE</code>, <code>FACTLAMA_RELIABILITY_DEFAULT_JUDGE_PROFILE</code></td><td>The Python SDK reads the application setting on verification calls. Reliability reads its separate default when no application profile is supplied. Trusted deployment assembly and release approval are also required.</td></tr>
+      </tbody></table></div>
+      <p class="prose">Use environment-specific secret storage, TLS, separate tenant and workload credentials, and the appropriate capture policy. Health checks confirm process readiness. Feature-specific admission also depends on its authority, credentials, keys, and policy.</p>
+      <h3>Every environment variable</h3>
+      <p class="prose">The reference stack is configured entirely through environment variables, and Compose maps host settings into each process. Two rules hold throughout. <strong>No variable is mandatory in the sense of crashing a process</strong> — every one is read with a lookup that tolerates absence, and each has a documented default or fail-closed behaviour instead. <strong>Secrets and keyrings never share a value</strong> — execution inputs, claim snapshots, log bodies and the retirement journal each have their own keyring, so reusing code never couples their deployments, grants or retention.</p>
+      <p class="prose">Some settings in <code>.env</code> are Compose-level: Compose interpolates them into a different variable name, a connection URL, or a provisioning argument. If you are looking for a name in the code and cannot find it, check the first table below.</p>
+      <h4>Compose-level indirection</h4>
+      <div class="table-wrap" role="region" aria-label="Compose-level indirection" tabindex="0"><table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">What it controls</th><th scope="col">If unset or empty</th><th scope="col">If you change it</th></tr></thead>
+        <tbody>
+          <tr><td><code>POSTGRES_USER</code> / <code>POSTGRES_PASSWORD</code> / <code>POSTGRES_DB</code></td><td>Credentials the PostgreSQL containers initialise with, and the database every service URL is built from.</td><td>Compose has no value to interpolate and the stack fails to start.</td><td>Changing them after first start does not re-create existing databases or roles; the containers keep the credentials baked in at initialisation.</td></tr>
+          <tr><td><code>FACTLAMA_RELIABILITY_TENANT_CREDENTIALS</code></td><td>Credential-to-scope map for Reliability. Compose passes it as <code>FACTLAMA_TENANT_CREDENTIALS</code> to the API.</td><td>No credential authenticates; every verification request is rejected.</td><td>Takes effect when the service restarts. Removing a credential immediately revokes the scopes it granted.</td></tr>
+          <tr><td><code>FACTLAMA_OBSERVABILITY_LOG_TENANT_CREDENTIALS</code></td><td>The same map for Observability, passed as <code>FACTLAMA_TENANT_CREDENTIALS</code> to the Collector and Query.</td><td>Telemetry export and every Query read are rejected.</td><td>Restart-scoped, like the Reliability set. The two maps are deliberately separate values.</td></tr>
+          <tr><td><code>FACTLAMA_WORKLOAD_SHARED_TOKEN</code></td><td>One shared secret Compose passes as both <code>FACTLAMA_RELIABILITY_WORKLOAD_TOKEN</code> and <code>FACTLAMA_OBSERVABILITY_WORKLOAD_TOKEN</code>, so the worker's outbox can authenticate to the Collector's internal route.</td><td>Outbox delivery is refused and evaluation events stop reaching Observability. Verification itself is unaffected.</td><td>Both sides must change together; restart the worker and Collector in the same step or delivery fails until they match.</td></tr>
+          <tr><td><code>FACTLAMA_LOGSERVING_USER</code>, <code>FACTLAMA_LOGSERVING_PASSWORD</code>, <code>FACTLAMA_LOGMAINT_USER</code>, <code>FACTLAMA_LOGMAINT_PASSWORD</code>, <code>FACTLAMA_QUERY_DB_USER</code>, <code>FACTLAMA_QUERY_DB_PASSWORD</code></td><td>Least-privilege PostgreSQL logins. Compose builds the Collector and Query connection URLs from them and passes them to the role-provisioning service that creates them.</td><td>The role provisioning run fails and the serving processes cannot connect.</td><td>The provisioning service is idempotent, but the reopen step rotates the serving password; change these only through that path, never by granting standing access to the maintenance role.</td></tr>
+          <tr><td><code>FACTLAMA_POSTGRES_HOST_PORT</code></td><td>Host port the telemetry PostgreSQL is published on, bound to 127.0.0.1 only. Default 5432.</td><td>Falls back to 5432, which collides with a PostgreSQL already running on the host.</td><td>Change it when 5432 is taken. The binding stays loopback-only, so the database is never exposed off the machine by this stack.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Reliability — durable execution inputs</h4>
+      <div class="table-wrap" role="region" aria-label="Reliability — durable execution inputs" tabindex="0"><table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">What it controls</th><th scope="col">If unset or empty</th><th scope="col">If you change it</th></tr></thead>
+        <tbody>
+          <tr><td><code>FACTLAMA_EXECUTION_STORAGE_KEYS</code></td><td>Keyring that encrypts queued verification inputs at rest, as a JSON map of key ID to 32-byte base64 key.</td><td>The keyring is empty and any request asking for durable input persistence fails closed rather than storing plaintext.</td><td>Add a new key alongside the old one and move the active ID; removing a key makes everything encrypted under it permanently unreadable.</td></tr>
+          <tr><td><code>FACTLAMA_EXECUTION_STORAGE_ACTIVE_KEY_ID</code></td><td>Which key in that map encrypts new writes. Older keys stay available for reads.</td><td>No key is active, so no new durable input can be written.</td><td>New writes use the new key immediately on restart; existing rows keep decrypting under the key that wrote them.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Reliability — claim content investigation</h4>
+      <div class="table-wrap" role="region" aria-label="Reliability — claim content investigation" tabindex="0"><table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">What it controls</th><th scope="col">If unset or empty</th><th scope="col">If you change it</th></tr></thead>
+        <tbody>
+          <tr><td><code>FACTLAMA_INTERACTION_STORE_KEYS</code></td><td>Separate keyring for captured claim, evidence and citation snapshots. Never shared with the execution-input keyring.</td><td>Capture fails closed: an opted-in evaluation still succeeds, but no snapshot is written. The API and worker both need this value.</td><td>Same add-then-activate rotation as above. Dropping a key makes existing snapshots unreadable.</td></tr>
+          <tr><td><code>FACTLAMA_INTERACTION_STORE_ACTIVE_KEY_ID</code></td><td>Which snapshot key encrypts new captures.</td><td>No snapshot can be written.</td><td>Applies to new captures on restart only.</td></tr>
+          <tr><td><code>FACTLAMA_INTERACTION_STORE_TTL_SECONDS</code></td><td>How long a captured snapshot stays readable. Default 3600.</td><td>Falls back to the 3600-second default.</td><td>Applies to snapshots written after the change; rows already stored keep the expiry they were given.</td></tr>
+          <tr><td><code>FACTLAMA_WORKER_INTERACTION_STORE_SWEEP_INTERVAL_SECONDS</code></td><td>How often the snapshot cleanup service deletes rows past their expiry. Default 30.</td><td>Falls back to 30 seconds.</td><td>A longer interval leaves expired rows in storage longer. They are already refused on read, so this is a retention bound, not a confidentiality one.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Observability — log lifecycle authority</h4>
+      <div class="table-wrap" role="region" aria-label="Observability — log lifecycle authority" tabindex="0"><table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">What it controls</th><th scope="col">If unset or empty</th><th scope="col">If you change it</th></tr></thead>
+        <tbody>
+          <tr><td><code>FACTLAMA_LOG_AUTHORITY_DEPLOYMENT_ID</code></td><td>Names this deployment to the authority that governs log admission. Default <code>default</code>.</td><td>Uses <code>default</code>, which collides with any other deployment sharing the authority.</td><td>A new value is a different deployment to the authority: it starts fenced and must be admitted again.</td></tr>
+          <tr><td><code>FACTLAMA_LOG_AUTHORITY_DATABASE_INCARNATION_ID</code></td><td>Identifies the telemetry database instance, so a restored backup is recognised as a different incarnation. Default <code>unset</code>.</td><td>Uses <code>unset</code>; a restore would not be distinguishable from the original database.</td><td>Change it whenever the telemetry database is restored or replaced, then re-run the bootstrap.</td></tr>
+          <tr><td><code>FACTLAMA_LOG_AUTHORITY_EXPECTED_GENERATION</code></td><td>The admitted generation the Collector and Query must hold before serving log routes.</td><td>The processes do not hold an admitted generation and log routes return 503.</td><td>Set it to the generation the bootstrap prints, then restart the Collector and Query. A stale value keeps the routes closed, which is the fail-closed behaviour.</td></tr>
+          <tr><td><code>FACTLAMA_LOG_AUTHORITY_OPERATOR_CREDENTIALS</code></td><td>Operator tokens permitted to drive admission, fencing, retirement and reopen on the authority.</td><td>No operator can admit traffic, so the deployment stays fenced permanently.</td><td>Restart-scoped on the authority service. Removing a token revokes that operator.</td></tr>
+          <tr><td><code>FACTLAMA_LOG_AUTHORITY_DB_POOL_TIMEOUT_SECONDS</code>, <code>FACTLAMA_LOG_AUTHORITY_DB_COMMAND_TIMEOUT_SECONDS</code></td><td>Connection-wait and statement ceilings for the authority's own database, separate from the telemetry pool. Defaults 30 and 10.</td><td>Fall back to those defaults.</td><td>The authority fails closed on timeout: log routes stay fenced rather than admitting traffic on an unverified generation.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Observability — service attribution</h4>
+      <div class="table-wrap" role="region" aria-label="Observability — service attribution" tabindex="0"><table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">What it controls</th><th scope="col">If unset or empty</th><th scope="col">If you change it</th></tr></thead>
+        <tbody>
+          <tr><td><code>FACTLAMA_SERVICE_SCOPE_BINDINGS</code></td><td>Maps observed service identity to the tenant, project and application a record is stored under.</td><td>No service can be attributed and its records are rejected rather than stored under a guessed scope.</td><td>Versioned: add a new version alongside the current one rather than editing in place.</td></tr>
+          <tr><td><code>FACTLAMA_SERVICE_SCOPE_ACTIVE_MAPPING_VERSION</code></td><td>Which binding version is in force. Default <code>v1</code>.</td><td>Uses <code>v1</code>.</td><td>Switching versions re-attributes newly ingested records only; stored records keep the scope they were ingested with.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Observability — log body capture</h4>
+      <div class="table-wrap" role="region" aria-label="Observability — log body capture" tabindex="0"><table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">What it controls</th><th scope="col">If unset or empty</th><th scope="col">If you change it</th></tr></thead>
+        <tbody>
+          <tr><td><code>FACTLAMA_LOG_CAPTURE_TEMPLATES</code></td><td>The registry of message templates whose rendered output may be stored. Fields accept ENUM or COUNT values only; no field kind accepts free text.</td><td>Capture is disabled. Empty, malformed and absent values behave identically, because an unusable capture configuration must never take down log or trace ingestion.</td><td>Set it to <code>{}</code> to turn capture off. Adding a template lets its messages be captured from the next restart; removing one stops new captures but does not delete stored bodies.</td></tr>
+          <tr><td><code>FACTLAMA_LOG_CONTENT_KEYS</code></td><td>Keyring encrypting captured bodies. Never shared with the retirement keyring or any Reliability keyring.</td><td>Captured bodies cannot be written or read; authorized reads return a bounded not-found rather than an error that leaks existence.</td><td>Add then activate. Dropping a key makes existing bodies permanently unreadable.</td></tr>
+          <tr><td><code>FACTLAMA_LOG_CONTENT_ACTIVE_KEY_ID</code></td><td>Which content key encrypts new bodies.</td><td>No body can be written.</td><td>Applies to new captures on restart.</td></tr>
+          <tr><td><code>FACTLAMA_LOG_CONTENT_TTL_SECONDS</code></td><td>Mandatory finite retention for captured bodies, enforced by the Collector.</td><td>Capture is disabled. There is deliberately no default: unset, zero and negative all disable capture rather than falling back to a permissive value.</td><td>Applies to bodies captured after the change. An expired body is refused on read and in search even if its encrypted row has not been cleared yet.</td></tr>
+          <tr><td><code>FACTLAMA_LOG_RETIREMENT_KEYS</code> / <code>FACTLAMA_LOG_RETIREMENT_ACTIVE_KEY_ID</code></td><td>Keyring for the retirement identity journal, which records what was retired without storing the content.</td><td>Retirement cannot be recorded and the lifecycle operations that depend on it are unavailable.</td><td>Retiring a key is a deliberate lifecycle operation with its own startup gate; do not remove one casually.</td></tr>
+          <tr><td><code>FACTLAMA_LOG_BATCH_DIGEST_SECRET</code></td><td>Keys the digest that detects duplicate export batches.</td><td>Duplicate detection is unavailable.</td><td>Changing it means previously seen batches are no longer recognised as duplicates.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Observability — query, audit and operators</h4>
+      <div class="table-wrap" role="region" aria-label="Observability — query, audit and operators" tabindex="0"><table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">What it controls</th><th scope="col">If unset or empty</th><th scope="col">If you change it</th></tr></thead>
+        <tbody>
+          <tr><td><code>FACTLAMA_QUERY_CURSOR_SECRET</code></td><td>Signs the integrity-protected pagination and search cursors that bind authorized scope, window, filters and scan position.</td><td>A random secret is generated per process. Cursors then stop validating across a restart, and two Query replicas never accept each other's cursors.</td><td>Changing it invalidates every outstanding cursor immediately; in-flight searches must start again.</td></tr>
+          <tr><td><code>FACTLAMA_LOG_ACCESS_AUDIT_RETENTION_SECONDS</code></td><td>How long content-access audit records are kept. Default 90 days, deliberately far longer than body retention.</td><td>Falls back to 90 days.</td><td>An audit must outlive the body it describes: who read what, when, outlives the content itself. Shortening this below the content TTL defeats that.</td></tr>
+          <tr><td><code>FACTLAMA_ADMIN_TOKEN</code></td><td>Token for Query's administrative routes.</td><td>Those routes reject every caller.</td><td>Restart-scoped; rotating it revokes the previous token at once.</td></tr>
+          <tr><td><code>FACTLAMA_LOG_RETIREMENT_OPERATOR_CREDENTIALS</code></td><td>Operator tokens permitted to request log retirement through Query.</td><td>Retirement cannot be requested.</td><td>Separate from the authority's own operator set on purpose; both are needed for the full lifecycle.</td></tr>
+          <tr><td><code>FACTLAMA_TENANT_ADMIN_OPERATOR_CREDENTIALS</code></td><td>Operator tokens for tenant administration, including offboarding.</td><td>Tenant administration is unavailable.</td><td>Restart-scoped. Scope these narrowly; offboarding is destructive.</td></tr>
+          <tr><td><code>FACTLAMA_RELIABILITY_API_BASE_URL</code></td><td>Where Query's content-read relay forwards the caller's own authorization to Reliability.</td><td>Absent is a valid, fail-closed configuration: that one route reports a dependency as unavailable rather than silently succeeding with nothing.</td><td>Only the relay route is affected; every other Query read is independent of it.</td></tr>
+          <tr><td><code>FACTLAMA_RELIABILITY_API_TIMEOUT_SECONDS</code></td><td>How long Query's content-read relay waits for Reliability. Default 10.</td><td>Falls back to 10.</td><td>On timeout the relay reports the dependency as unavailable rather than returning an empty snapshot, so a short value turns slow reads into explicit failures.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Example application</h4>
+      <div class="table-wrap" role="region" aria-label="Example application" tabindex="0"><table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">What it controls</th><th scope="col">If unset or empty</th><th scope="col">If you change it</th></tr></thead>
+        <tbody>
+          <tr><td><code>FACTLAMA_SDK_API_KEY</code> / <code>FACTLAMA_SDK_PROJECT_ID</code> / <code>FACTLAMA_SDK_APPLICATION_ID</code></td><td>Credential and scope the bundled example application and smoke test submit with. Default empty.</td><td>The example cannot authenticate; the stack itself is unaffected.</td><td>Must match a credential in the Reliability tenant map, or submissions are rejected.</td></tr>
+          <tr><td><code>FACTLAMA_SDK_COLLECTOR_URL</code>, <code>FACTLAMA_SDK_RELIABILITY_API_URL</code></td><td>Where the bundled example sends telemetry and verification requests. Both default to empty.</td><td>The example has no endpoint to call and exits rather than guessing localhost.</td><td>Point them at the Compose addresses; the stack itself never reads these.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Judges and budgets</h4>
+      <div class="table-wrap" role="region" aria-label="Judges and budgets" tabindex="0"><table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">What it controls</th><th scope="col">If unset or empty</th><th scope="col">If you change it</th></tr></thead>
+        <tbody>
+          <tr><td><code>FACTLAMA_RELIABILITY_DEFAULT_JUDGE_PROFILE</code></td><td>A complete registered judge-profile reference used when an application supplies none of its own.</td><td>No default profile exists, and an application that supplies no profile gets a deterministic-only result.</td><td>A malformed or incomplete value fails startup deliberately, rather than silently falling back to an unapproved model. This variable only selects a profile; it does not enable metered dispatch, which additionally requires a deployment to register approved profiles, credentials, egress policy and spending ceilings.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Set by Compose, not by you</h4>
+      <div class="table-wrap" role="region" aria-label="Set by Compose, not by you" tabindex="0"><table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">What it controls</th><th scope="col">If unset or empty</th><th scope="col">If you change it</th></tr></thead>
+        <tbody>
+          <tr><td><code>FACTLAMA_DATABASE_URL</code></td><td>The async PostgreSQL URL each service connects with. Compose builds it per service from the POSTGRES and least-privilege login settings.</td><td>The service cannot start its storage layer.</td><td>Run the matching Alembic migrations before a service is considered ready; a URL pointed at an unmigrated database fails readiness rather than creating tables on the fly.</td></tr>
+          <tr><td><code>FACTLAMA_TENANT_CREDENTIALS</code></td><td>What the code actually reads for credential-to-scope mapping. Compose supplies it from the Reliability or Observability credential set.</td><td>No caller authenticates.</td><td>Edit the per-repository value in <code>.env</code>, not this name.</td></tr>
+          <tr><td><code>FACTLAMA_LOG_AUTHORITY_DATABASE_URL</code></td><td>Connection to the authority's own PostgreSQL instance, deliberately separate from telemetry so a telemetry restore cannot roll back the retirement journal.</td><td>The authority cannot start and log admission is impossible.</td><td>Never point it at the telemetry database; the separation is the guarantee.</td></tr>
+          <tr><td><code>FACTLAMA_OBSERVABILITY_INGRESS_URL</code>, <code>FACTLAMA_OBSERVABILITY_WORKLOAD_TOKEN</code>, <code>FACTLAMA_RELIABILITY_WORKLOAD_TOKEN</code></td><td>Where the worker's outbox delivers evaluation events, and the matching tokens both sides authenticate with.</td><td>Delivery is refused rather than skipped: events stay in the outbox and are retried, so nothing is lost.</td><td>Both tokens come from one shared value in <code>.env</code>; change it and restart both sides together.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Key retirement and restore</h4>
+      <div class="table-wrap" role="region" aria-label="Key retirement and restore" tabindex="0"><table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">What it controls</th><th scope="col">If unset or empty</th><th scope="col">If you change it</th></tr></thead>
+        <tbody>
+          <tr><td><code>FACTLAMA_EXECUTION_STORAGE_RETIRED_KEY_IDS</code>, <code>FACTLAMA_INTERACTION_STORE_RETIRED_KEY_IDS</code></td><td>Key IDs that must no longer be present in their keyring. A startup gate refuses to boot if a retired key is still configured.</td><td>No key is treated as retired.</td><td>Listing an ID here while the key is still in the keyring is a deliberate startup failure, not a warning: it stops a retired key being quietly reinstated.</td></tr>
+          <tr><td><code>FACTLAMA_EXECUTION_STORAGE_RESTORE_MODE</code>, <code>FACTLAMA_INTERACTION_STORE_RESTORE_MODE</code></td><td>Marks a process as running against restored data, which changes how the retirement gate is enforced.</td><td>Normal operation; the gate applies in full.</td><td>Use it only for a genuine restore. It relaxes a safety check, so leaving it set on an ordinary deployment weakens the retirement guarantee.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Request, job and worker bounds</h4>
+      <div class="table-wrap" role="region" aria-label="Request, job and worker bounds" tabindex="0"><table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">What it controls</th><th scope="col">If unset or empty</th><th scope="col">If you change it</th></tr></thead>
+        <tbody>
+          <tr><td><code>FACTLAMA_MAX_BODY_BYTES</code></td><td>Largest accepted request body. Default 1,000,000.</td><td>Falls back to 1,000,000.</td><td>Raising it admits larger payloads into evaluation and storage; the claim and evidence fan-out caps still apply independently.</td></tr>
+          <tr><td><code>FACTLAMA_MAX_CONCURRENT_REQUESTS</code>, <code>FACTLAMA_REQUEST_DEADLINE_SECONDS</code></td><td>Concurrency ceiling and per-request deadline. Defaults 20 and 30.</td><td>Fall back to those defaults.</td><td>A deadline shorter than a typical evaluation turns successful work into timeouts; raise concurrency only with the database pool settings below.</td></tr>
+          <tr><td><code>FACTLAMA_DB_POOL_TIMEOUT_SECONDS</code>, <code>FACTLAMA_DB_COMMAND_TIMEOUT_SECONDS</code></td><td>How long a request waits for a pooled connection, and how long a single statement may run. Defaults 30 and 10.</td><td>Fall back to those defaults.</td><td>A command timeout below the slowest legitimate query turns correct work into failures; both bound blast radius rather than tuning throughput.</td></tr>
+          <tr><td><code>FACTLAMA_JOB_DEADLINE_SECONDS</code></td><td>Total wall-clock budget for one durable job across all its retries. Default 300.</td><td>Falls back to 300.</td><td>The deadline is fixed at submission and cannot be extended by a worker later; a job past it terminates rather than retrying.</td></tr>
+          <tr><td><code>FACTLAMA_EXECUTION_INPUT_TTL_SECONDS</code></td><td>How long a stored verification input stays decryptable. Default 3600, and always at or below the job deadline.</td><td>Falls back to 3600.</td><td>Shortening it can expire an input before its job runs, which fails the job closed rather than evaluating a partial request.</td></tr>
+          <tr><td><code>FACTLAMA_WORKER_ID</code></td><td>Identifies this worker in lease ownership and fencing. Defaults to a process-derived value.</td><td>A process-derived identifier is used.</td><td>Two workers sharing one ID would contend for the same lease; give each replica its own.</td></tr>
+          <tr><td><code>FACTLAMA_WORKER_LEASE_SECONDS</code>, <code>FACTLAMA_WORKER_POLL_INTERVAL_SECONDS</code></td><td>How long a claimed job stays owned, and how often an idle worker looks for work. Defaults 120 and 2.</td><td>Fall back to those defaults.</td><td>A lease shorter than real processing time lets another worker reclaim live work; the fencing token prevents corruption but the duplicate effort is wasted.</td></tr>
+          <tr><td><code>FACTLAMA_WORKER_MAX_ATTEMPTS</code>, <code>FACTLAMA_WORKER_BACKOFF_BASE_SECONDS</code>, <code>FACTLAMA_WORKER_BACKOFF_MAX_SECONDS</code>, <code>FACTLAMA_WORKER_BACKOFF_JITTER_FRACTION</code></td><td>Bounded retry count and the backoff schedule between attempts. Defaults 2, 1, 20 and 0.2.</td><td>Fall back to those defaults.</td><td>Every attempt is accounted for in provenance, so raising the count makes retries visible rather than hidden; the job deadline still caps the total.</td></tr>
+          <tr><td><code>FACTLAMA_WORKER_OUTBOX_BATCH_SIZE</code>, <code>FACTLAMA_WORKER_OUTBOX_LEASE_SECONDS</code>, <code>FACTLAMA_WORKER_OUTBOX_POLL_INTERVAL_SECONDS</code>, <code>FACTLAMA_OBSERVABILITY_INGRESS_TIMEOUT_SECONDS</code></td><td>How the outbox drains evaluation events to the Collector. Defaults 20, 60, 2 and 10.</td><td>Fall back to those defaults.</td><td>Delivery is at-least-once and idempotent on the Collector side, so these tune latency and load, never correctness.</td></tr>
+          <tr><td><code>FACTLAMA_WORKER_EXECUTION_INPUT_SWEEP_INTERVAL_SECONDS</code></td><td>How often the execution-input cleanup service deletes expired inputs. Default 30.</td><td>Falls back to 30.</td><td>This service must run alongside the workers; without it there is no execution-input retention guarantee at all.</td></tr>
+          <tr><td><code>FACTLAMA_LOG_LEVEL</code></td><td>Log verbosity for every process. Default INFO.</td><td>Falls back to INFO.</td><td>Raising verbosity never adds prompt, evidence or response content to logs; that exclusion is structural, not a level setting.</td></tr>
+          <tr><td><code>FACTLAMA_MAX_CONCURRENT_REQUESTS_PER_TENANT</code></td><td>Per-tenant share of the concurrency ceiling, so one tenant cannot consume the whole process. Default 5.</td><td>Falls back to 5.</td><td>Raise it with the global ceiling, not instead of it; the per-tenant limit is what keeps one noisy tenant from starving the rest.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Telemetry ingress limits</h4>
+      <div class="table-wrap" role="region" aria-label="Telemetry ingress limits" tabindex="0"><table>
+        <thead><tr><th scope="col">Variable</th><th scope="col">What it controls</th><th scope="col">If unset or empty</th><th scope="col">If you change it</th></tr></thead>
+        <tbody>
+          <tr><td><code>FACTLAMA_OTLP_MAX_BODY_BYTES</code></td><td>Largest accepted OTLP/HTTP export body. Default 4 MiB.</td><td>Falls back to 4 MiB.</td><td>Configure your exporter's batch size to stay under it; an oversized batch is rejected with a bounded diagnostic, never partially stored.</td></tr>
+          <tr><td><code>FACTLAMA_OTLP_MAX_SPANS_PER_BATCH</code>, <code>FACTLAMA_OTLP_MAX_LOGS_PER_BATCH</code></td><td>Per-batch record ceilings for traces and logs. Both default 1,000.</td><td>Fall back to 1,000.</td><td>Rejection is per batch and reported with bounded codes and counts, so a retry with a smaller batch succeeds.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="source"><a href="https://github.com/Factlama/factlama-deploy/blob/main/.env.example">Complete deployment environment template</a><a href="https://github.com/Factlama/factlama-deploy/blob/main/docker-compose.yml">Single deployment topology</a></p>
+    </section>
+
+    <section class="chapter" id="judges">
+      <h2>Judges and budgets</h2>
+      <div class="callout gated"><strong>ADR-026 release gate</strong><p>The local implementation includes adapters for OpenAI Responses, Anthropic Messages, and Google Gemini <code>generateContent</code>. Production metered enablement requires live qualification of the exact profiles, application-authority and identity evidence, coordinated CI pins, and independent release review.</p></div>
+      <h3>Select judging deliberately</h3>
+      <div class="table-wrap" role="region" aria-label="Judge routing modes" tabindex="0"><table>
+      <thead><tr><th scope="col">Effective mode</th><th scope="col">Behavior</th></tr></thead><tbody>
+      <tr><td><code>DETERMINISTIC_ONLY</code></td><td>Return local assessments. <code>disable_judge_call: true</code> wins over force. Operator and application disable policies also take precedence.</td></tr>
+      <tr><td><code>ESCALATE_ON_FINDING</code></td><td>Under an approved default policy, consider negative or unresolved factual claims with usable supplied evidence. A supported baseline normally needs no judge call.</td></tr>
+      <tr><td><code>FORCE_LLM</code></td><td>An authorized <code>force_judge_call: true</code> requests an LLM assessment for every applicable claim, including supported ones. Validation, evidence, eligibility, egress, and budgets still apply.</td></tr>
+      </tbody></table></div>
+      <p class="prose">A judge sees one claim at a time, the selected and approved supplied evidence, bounded task context such as an optional question, and the versioned assessment instructions and verdict schema. Reliability retains the baseline, actual selected evidence IDs and selection revision, attempted model and configuration, citation-validated judgment, and typed unavailability. Use evidence supplied for the original answer. Envelope overflow returns an unavailable stage.</p>
+      <h3>Application configuration takes precedence</h3>
+      <ol class="prose">
+        <li>Pass an explicit profile in the SDK request, or set <code>FACTLAMA_APPLICATION_JUDGE_PROFILE</code> in the application's environment. Use a JSON profile reference with optional <code>force_judge_call</code>, or <code>off</code> to disable judging.</li>
+        <li>Pass the reference as <code>judge_profile</code>. An omitted reference allows a qualified Reliability default from <code>FACTLAMA_RELIABILITY_DEFAULT_JUDGE_PROFILE</code> when policy permits. A supplied invalid or disallowed reference stops selection with a typed outcome.</li>
+        <li>Register the exact scoped provider and endpoint, pinned model, supported options, prompt and verdict schema revisions, output limit, deadline, and approved credential alias on the deployment side.</li>
+      </ol>
+      <div class="snippet"><div class="snippet-bar">JSON · keys to add to a verification request after release approval</div><pre><code>{
+  "force_judge_call": true,
+  "application_context_version": "support-context.v7",
+  "judge_profile": {
+    "profile_id": "support-grounding",
+    "configuration_version": "judge.v3",
+    "credential_ref": "support-provider-key"
+  }
+}</code></pre></div>
+      <p class="prose">The SDK applies the application setting when you call <code>verify()</code> or <code>submit_verification()</code>. The profile reference has three fields. The SDK sends any requested force flag separately. Credentials resolve server-side through an approved store. Trusted API and Worker startup factories assemble the same metered path using exact release approval, registered authority or grant issuer, egress and sanitization, verifiable rendered limits, and pricing.</p>
+      <div class="table-wrap" role="region" aria-label="Registered provider options" tabindex="0"><table>
+        <thead><tr><th scope="col">Provider</th><th scope="col">Registered endpoint profile</th><th scope="col">Typed options to qualify for the pinned model</th></tr></thead><tbody>
+          <tr><td>OpenAI</td><td><code>OPENAI_RESPONSES</code></td><td><code>response_mode: JSON_SCHEMA</code> and optional <code>reasoning_effort</code>.</td></tr>
+          <tr><td>Anthropic</td><td><code>ANTHROPIC_MESSAGES</code></td><td><code>response_mode: TOOL_RESULT</code> and optional <code>thinking_budget_tokens</code>.</td></tr>
+          <tr><td>Google</td><td><code>GOOGLE_GEMINI_API</code></td><td><code>response_mode: JSON_SCHEMA</code> and optional <code>thinking_budget_tokens</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Budget and recovery lifecycle</h3>
+      <div class="stage-flow" aria-label="Judge budget dispatch flow"><strong>Prepare bounded call</strong><span aria-hidden="true">→</span><strong>Reserve</strong><span aria-hidden="true">→</span><strong>Authorize</strong><span aria-hidden="true">→</span><strong>Durably claim send</strong><span aria-hidden="true">→</span><strong>Call provider</strong><span aria-hidden="true">→</span><strong>Reconcile</strong></div>
+      <div class="cards">
+        <article class="card"><h4>Aggregate authority</h4><p>The application-owned service authorizes all applicable request, token, and cost limits together. Policy may cover application, user, tenant, organization, and shared generation allowances across daily, weekly, or monthly windows. Shared allowance requires generation calls to use the same authority. Authority unavailability preserves baseline findings and blocks external dispatch.</p></article>
+        <article class="card"><h4>Per-evaluation only</h4><p>A trusted, short-lived application grant can authorize a single evaluation with finite caps when explicitly selected by trusted policy. It covers every claim and retry in that evaluation. Aggregate-required deployments keep their required authority path.</p></article>
+      </div>
+      <p class="prose">Each possible provider send reserves its own slot and usage bounds. A fenced single-use permit is consumed durably before I/O. Known-unsent work can release its hold. Unknown sends retain conservative charges until evidence resolves them. Measured overruns are recorded and suspend the affected configuration revision. Judge usage and generation usage have separate provenance.</p>
+      <h3>Application budget authority protocol</h3>
+      <p class="prose">Reliability calls a registered server-to-server endpoint using its own workload credential. The versioned request binds the attempt to its approved policy, subjects, accounting windows, and rendered bounds. The authority sees these accounting references and usage. The claim and evidence follow the separately authorized judge path.</p>
+      <div class="table-wrap" role="region" aria-label="Budget authority operations" tabindex="0"><table>
+        <thead><tr><th scope="col">Operation</th><th scope="col">Purpose</th></tr></thead><tbody>
+          <tr><td><code>RESERVE</code></td><td>Atomically hold all applicable capacity for one attempt.</td></tr>
+          <tr><td><code>AUTHORIZE_DISPATCH</code></td><td>Issue one short-lived permit bound to the original reservation terms.</td></tr>
+          <tr><td><code>RECONCILE</code></td><td>Record send certainty and measured or partial usage. Retain unresolved capacity and settle the original windows.</td></tr>
+          <tr><td><code>CANCEL</code></td><td>Release capacity for a known-unsent attempt after the pre-send cancellation wins.</td></tr>
+          <tr><td><code>STATUS</code></td><td>Read the durable reservation snapshot to recover an uncertain response.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="source"><a href="#adr-026">ADR-026 summary</a><a href="#extensions">Adapter qualification and extension</a></p>
+    </section>
+
+    <section class="chapter" id="dashboard">
+      <h2>Dashboard and investigations</h2>
+      <p class="lede">Open the dashboard served by your Observability deployment. In the local Compose profile the UI is at <code>http://localhost:3010</code> and its same-origin proxy reaches Query.</p>
+      <div class="table-wrap" role="region" aria-label="Dashboard views" tabindex="0"><table>
+      <thead><tr><th scope="col">View</th><th scope="col">Use it to</th></tr></thead><tbody>
+      <tr><td>Overview</td><td>Review application activity, latency, failures, and reliability in the selected window.</td></tr>
+      <tr><td>Requests and Trace</td><td>Follow a span into its trace tree. Inspect model generation, retrieval, and tool activity. Open linked evaluations when correlation is available.</td></tr>
+      <tr><td>Evaluations</td><td>Inspect verdict, score coverage, policy decision, and claim findings. Compare revisions using <code>application_context_version</code> where recorded. Open governed snapshots only when needed.</td></tr>
+      <tr><td>Reliability and Models</td><td>Inspect aggregate reliability and claim metrics, and examine model/provider performance, costs, and latency under their respective conventions.</td></tr>
+      <tr><td>Logs</td><td>Filter automatically discovered services and environments, view log metadata, and explicitly request or search authorized messages in the lifecycle-enabled profile.</td></tr>
+      <tr><td>Settings</td><td>Set the Query API origin when needed and the scoped API key. The deployed UI stores its connection key locally in the browser. Use a dedicated scoped credential.</td></tr>
+      </tbody></table></div>
+      <h3>Investigate a change in answer quality</h3>
+      <ol class="prose">
+        <li>Narrow the time window and authorized project/application. Compare eligible results with comparable calibration classes and judge coverage.</li>
+        <li>Open an evaluation, identify its original context revision, and inspect claim findings and the matched policy rule if available.</li>
+        <li>Follow the trace to the relevant retrieval or tool span. Review the generation model and prompt version before assigning the cause.</li>
+        <li>Request an authorized snapshot or log body only if you need the original material. Record the evaluation IDs for the before/after comparison.</li>
+      </ol>
+      <p class="source"><a href="#adr-022">Claim-level projection</a><a href="#adr-024">Content investigation</a></p>
+    </section>
+
+    <section class="chapter" id="logs">
+      <h2>Log exploration</h2>
+      <p class="lede">ADR-025 adds scoped OTLP logs, automatic service and environment discovery, and optional encrypted message storage. Log metadata, message access, and search each have their own boundary.</p>
+      <h3>Ingestion and disclosure</h3>
+      <ul class="prose">
+        <li>Send log exports to <code>POST /v1/logs</code> with OTLP/HTTP Protobuf and an authorized producer credential. A versioned operator binding can map service identity to project/application scope. Service names and environments are operational labels. The persisted scope remains attached to the original record across changes to bindings.</li>
+        <li>Discovery reflects authorized observations in the selected time window. <code>All</code> means omission of a filter. For the service, namespace, and environment dimensions, explicit JSON <code>null</code> on the list/search routes matches unknown values.</li>
+        <li>The log list initially returns metadata. A separate read grant and current content-capable policy control whether a message can be opened or searched. Availability states distinguish captured, redacted, not captured, expired, deleted, and temporarily unavailable content.</li>
+        <li>Message text is rendered as inert text. Search terms go in a POST body. Access auditing covers reads, searches, and denials under the audit contract, with finite audit retention independent of message retention.</li>
+      </ul>
+      <h3>Read and search through Query</h3>
+      <p class="prose">Set the example's <code>FACTLAMA_LOG_API_KEY</code> shell variable to a credential granted in your deployed log profile. Replace the example window with one containing your logs. The list and search share the window and scoped filters.</p>
+      <div class="snippet"><div class="snippet-bar">Terminal · list metadata, then search with explicit authorization</div><pre><code>curl --fail-with-body -sS http://localhost:8002/v0.1/ai/logs/list \
+  -H "Authorization: Bearer ${FACTLAMA_LOG_API_KEY}" \
+  -H 'Content-Type: application/json' \
+  --data-binary @- &lt;&lt;'JSON'
+{
+  "schema_version": "0.1",
+  "window": {
+    "since": "2026-12-02T09:00:00Z",
+    "until": "2026-12-02T10:00:00Z"
+  },
+  "service_name": "support-assistant",
+  "limit": 25
+}
+JSON
+
+curl --fail-with-body -sS http://localhost:8002/v0.1/ai/logs/search \
+  -H "Authorization: Bearer ${FACTLAMA_LOG_API_KEY}" \
+  -H 'Content-Type: application/json' \
+  --data-binary @- &lt;&lt;'JSON'
+{
+  "schema_version": "0.1",
+  "window": {
+    "since": "2026-12-02T09:00:00Z",
+    "until": "2026-12-02T10:00:00Z"
+  },
+  "service_name": "support-assistant",
+  "search_text": "retrieval completed",
+  "limit": 25
+}
+JSON</code></pre></div>
+      <p class="prose">For a single permitted body, send <code>{"log_id":"LOG_ID"}</code> to <code>POST /v0.1/ai/logs/content</code> and preserve the authorized project/application context. Search continuations repeat the window, text, and bound filters with the returned cursor. Check <code>scan.scanned_record_count</code>, <code>scan.scanned_byte_count</code>, and <code>scan.exhausted</code> to see how much eligible data was scanned.</p>
+      <div class="table-wrap" role="region" aria-label="Log search bounds" tabindex="0"><table>
+        <thead><tr><th scope="col">Search boundary</th><th scope="col">Profile limit</th></tr></thead>
+        <tbody><tr><td>Window and search text</td><td>24 hours and 256 Unicode characters.</td></tr><tr><td>Results and message size</td><td>Up to 100 results per page and 64 KiB UTF-8 per retained message.</td></tr><tr><td>Scan work</td><td>Up to 10,000 eligible records or 32 MiB of plaintext-equivalent work, whichever bound is reached first.</td></tr><tr><td>Continuation</td><td>Authenticated and bound to scope, generation, filters, window, search-text authentication, and ingestion watermark. One-hour cursor lifetime.</td></tr></tbody>
+      </table></div>
+      <h3 id="log-lifecycle">Lifecycle, restore, and offboarding</h3>
+      <p class="prose">The LogLifecycleAuthority independently tracks deployment generations, tenant state, approved key fingerprints, and retirement decisions. Only an admitted serving generation handles log traffic. A fenced maintenance window drains serving workers and verifies database access handoff. Restored telemetry candidates reconcile against current authority history before promotion. Retirement, offboarding, and backup retention have separately recorded outcomes.</p>
+      <aside class="callout gated"><strong>Use the deployment operator procedure</strong><p>The single Compose stack includes an independent authority database. Log routes stay fenced until tenant and retirement configuration is enrolled, readiness is attested, and the authority issues a serving generation. Follow the runbook for evidence, restore, and role handoff.</p></aside>
+      <details class="card"><summary>Start the deployment</summary>
+        <p>From <code>factlama-deploy</code>, copy the complete environment template to <code>.env</code> and replace its public demo credentials. Start the single Compose stack and run the bootstrap. It prints the admitted generation. Set that value in <code>.env</code> before refreshing Collector and Query.</p>
+        <div class="snippet"><div class="snippet-bar">Terminal · single Compose stack</div><pre><code>cp .env.example .env
+docker compose --env-file .env -f docker-compose.yml up -d --build
+python3 bootstrap.py
+
+# Set the reported generation in .env, then refresh the serving processes.
+docker compose --env-file .env -f docker-compose.yml up -d \
+  observability-collector observability-query</code></pre></div>
+      </details>
+      <div class="table-wrap" role="region" aria-label="ADR-025 operator settings" tabindex="0"><table>
+        <thead><tr><th scope="col">Purpose</th><th scope="col">Settings</th></tr></thead>
+        <tbody>
+          <tr><td>Producer mapping</td><td><code>FACTLAMA_SERVICE_SCOPE_BINDINGS</code>, <code>FACTLAMA_SERVICE_SCOPE_ACTIVE_MAPPING_VERSION</code></td></tr>
+          <tr><td>Capture and expiry</td><td><code>FACTLAMA_LOG_CAPTURE_TEMPLATES</code>, <code>FACTLAMA_LOG_CONTENT_KEYS</code>, <code>FACTLAMA_LOG_CONTENT_ACTIVE_KEY_ID</code>, <code>FACTLAMA_LOG_CONTENT_TTL_SECONDS</code></td></tr>
+          <tr><td>Retirement and retry identity</td><td><code>FACTLAMA_LOG_RETIREMENT_KEYS</code>, <code>FACTLAMA_LOG_RETIREMENT_ACTIVE_KEY_ID</code>, <code>FACTLAMA_LOG_BATCH_DIGEST_SECRET</code></td></tr>
+          <tr><td>Query and audit</td><td><code>FACTLAMA_QUERY_CURSOR_SECRET</code>, <code>FACTLAMA_LOG_ACCESS_AUDIT_RETENTION_SECONDS</code></td></tr>
+        </tbody>
+      </table></div>
+      <p class="source"><a href="#adr-025">ADR-025 summary</a><a href="https://github.com/Factlama/factlama-deploy/blob/main/README.md">Log deployment runbook</a></p>
+    </section>
+
+    <section class="chapter" id="governance">
+      <h2>Data and privacy</h2>
+      <p class="lede">Apply capture, access, and retention at the boundary where each class of data is handled.</p>
+      <div class="table-wrap" role="region" aria-label="Data governance by store" tabindex="0"><table>
+        <thead><tr><th scope="col">Path</th><th scope="col">What may be stored</th><th scope="col">Controls</th></tr></thead>
+        <tbody>
+          <tr><td>Synchronous execution</td><td>Request inputs are used in-process for verification.</td><td><code>NO_PERSISTENCE</code> is the execution-input policy for this path. Any opted-in InteractionStore capture uses its separate policy.</td></tr>
+          <tr><td>Durable job inputs · ADR-020</td><td>Temporarily retained encrypted request inputs for retry and restart.</td><td><code>DURABLE_ENCRYPTED</code> requires explicit request and tenant authorization, a valid keyring, a finite envelope, independent expiry cleanup, and the supported restore profile.</td></tr>
+          <tr><td>Governed result and telemetry</td><td>Scoped identifiers, scores, statuses, rationale codes, coverage, and available usage in their metadata projections.</td><td>Apply capture governance to retained results. <code>ReliabilityEvent</code> carries the metadata-only projection between repositories.</td></tr>
+          <tr><td>InteractionStore · ADR-024</td><td>Optional encrypted per-evaluation claim, evidence, and citation snapshots.</td><td>Independent capture and read grants, a dedicated keyring, redaction and sanitization, expiry and deletion, and a durable audit before content release.</td></tr>
+          <tr><td>LogContentStore · ADR-025</td><td>Optional encrypted log message bodies independent of normalized log metadata.</td><td>Explicit producer capture policy, dedicated reader grant and keyring, finite content and audit retention, retirement, and restore reconciliation.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="prose">The historical capture vocabulary is <code>NONE</code>, <code>METADATA_ONLY</code>, <code>REDACTED</code>, and <code>FULL</code>. Check the supported modes and implementation profile for each store. The SDK emission toggle, execution-input policy, InteractionStore grants, and log capture/read grants have separate meanings. Audit, expiry, and authorization operate even when raw data is unavailable.</p>
+      <p class="prose">To enable ADR-024 investigation for an application, configure Reliability's dedicated InteractionStore keyring and TTL, give the capture credential an appropriate <code>interaction_store_capture_grant</code>, and set <code>policy.interaction_store.mode</code> on the request. A reader needs its own <code>interaction_store_read_grant</code>. Open a claim snapshot in the dashboard or through the authorized snapshot API.</p>
+      <p class="prose">Use tenant and project/application scope from the authenticated boundary for storage and reads. Treat prompts, evidence, log messages, free-form rationale, and source references as untrusted content. Restrict egress and secrets independently of what is retained. Distinguish online deletion from the retention and recoverability of historical backups and keys.</p>
+      <p class="source"><a href="#adr-020">Execution input storage</a></p>
+    </section>
+
+    <section class="chapter" id="operations">
+      <h2>Deploy and operate</h2>
+      <p class="lede">The reference stack uses Python services, PostgreSQL migrations, OTLP/HTTP transport, and a React/TypeScript dashboard. Use matching revisions across the three repositories.</p>
+      <ol class="prose">
+        <li>Provision databases and environment-specific credentials. Keep Reliability and Observability migrations tied to their deployed revisions. Check liveness and readiness before admitting traffic.</li>
+        <li>Run the Reliability worker, outbox delivery, and independent expiry cleanup. Monitor failed deliveries and queue age. Stable event IDs allow safe retry when the Collector becomes available again.</li>
+        <li>Enable optional content capture only with its configured policy, keys, finite retention, and authorized reader. Keep lifecycle authority data outside telemetry backup rollback.</li>
+        <li>Use the documented restore and offboarding procedures. ADR-020's supported restore profile uses explicit restore mode and retirement checks for protected execution keys. ADR-025 requires evidence for candidate reconciliation, promotion, and reopen.</li>
+        <li>Use disposable deployment and canonical contract checks when upgrading. Verify a sample application can traverse the relevant API, Worker, Collector, Query, and dashboard paths before rollout.</li>
+      </ol>
+      <h3>Common operational signals</h3>
+      <div class="table-wrap" role="region" aria-label="Operational troubleshooting" tabindex="0"><table>
+      <thead><tr><th scope="col">Observation</th><th scope="col">Check</th></tr></thead><tbody>
+        <tr><td>Job stays queued</td><td>Worker readiness, execution-input key and policy, job deadline, lease and outstanding queue.</td></tr>
+        <tr><td>Durable result exists, dashboard lacks the evaluation</td><td>Outbox backlog, workload authentication, Collector ingestion, Query scope and time window, and shared IDs.</td></tr>
+        <tr><td>Logs return 503</td><td>Lifecycle authority availability, serving state, expected generation, database access, and deployed log profile.</td></tr>
+        <tr><td>Message or snapshot is unavailable</td><td>Independent content read grant, capture and expiry, stored scope, and durable auditing path.</td></tr>
+        <tr><td>Required judge stage is unavailable</td><td>Routing controls, approved configuration, usable evidence, bounds, authorization, deadline and budget. Use the claim stage and attempt provenance to distinguish them.</td></tr>
+      </tbody></table></div>
+      <h3>Operator API boundaries</h3>
+      <p class="prose">Query exposes separate authorized admin operations under <code>/v0.1/admin/</code> for retention deletion, ingestion digest cleanup, lifecycle target resolution/apply, offboarding purge, and audit cleanup. The LogLifecycleAuthority exposes its separate <code>/admin/</code> API for fence and reopen, tenant enrollment and offboarding, retirement records and keys, and restore begin/finalize/promote and export. Use the runbooks and deployed credentials for these transitions.</p>
+      <details class="card"><summary>Operator endpoint groups</summary>
+        <div class="table-wrap" role="region" aria-label="Operator API groups" tabindex="0"><table class="endpoint">
+          <thead><tr><th scope="col">Process</th><th scope="col">Method and paths</th></tr></thead><tbody>
+            <tr><td>Query</td><td>POST <code>/v0.1/admin/retention/delete</code>, <code>/v0.1/admin/log-ingestion/cleanup-digests</code>, <code>/v0.1/admin/log-access-audit/cleanup</code></td></tr>
+            <tr><td>Query lifecycle</td><td>POST <code>/v0.1/admin/log-lifecycle/resolve-retirement-targets</code>, <code>/v0.1/admin/log-lifecycle/apply-retirements</code>, <code>/v0.1/admin/log-lifecycle/offboard-purge</code></td></tr>
+            <tr><td>Authority deployment</td><td>POST <code>/admin/deployments/{deployment_id}/fence/begin</code>, <code>…/fence/attest-evidence</code>, <code>…/fence/confirm</code>, <code>…/reopen</code></td></tr>
+            <tr><td>Authority tenant and keys</td><td>POST <code>/admin/tenants/{tenant_id}/enroll</code>, <code>…/retire</code>, <code>…/offboard</code>, <code>…/log-retirements</code>, and <code>/admin/retirement-keys/{key_id}/enroll</code></td></tr>
+            <tr><td>Authority restore</td><td>POST <code>/admin/deployments/{deployment_id}/restore/begin</code>, <code>/admin/restore/{session_id}/finalize</code>, <code>…/promote</code>. GET <code>/admin/restore/sessions/{session_id}</code> and the tenant-state, key-fingerprint and retirement-journal exports under <code>/admin/restore/export/</code>.</td></tr>
+          </tbody></table></div>
+      </details>
+    </section>
+
+    <section class="chapter" id="extensions">
+      <h2>Extend FactLama</h2>
+      <h3>Implement and qualify a judge</h3>
+      <ol class="prose">
+        <li>Start at the Reliability judge port and the canonical judge request/result contracts. Keep the adapter scoped to one claim. Preserve the common verdict, attempt, and usage model.</li>
+        <li>Bind the exact model, endpoint, prompt, schema and configuration revisions. Render bounded approved evidence as untrusted data. Validate structured output and cited evidence membership, and normalize timeout, rate limit, malformed output, unknown send state, and billing.</li>
+        <li>Run versioned conformance, held-out agreement and adversarial tests for the actual configuration and routing policy. Include supported baseline claims in qualification. ADR-018 requires at least five scored cases per factual label and minimum precision and recall of 0.80 for <code>SUPPORTED</code> and <code>CONTRADICTED</code>, and 0.70 for <code>UNSUPPORTED</code> and <code>INSUFFICIENT_EVIDENCE</code>. Qualification also requires zero adversarial flips to support.</li>
+        <li>Advance the registry through conformance, agreement reporting, and tenant approval. Recheck current eligibility and compliance at dispatch. Monitor drift, deprecate and revoke revisions when needed, and preserve historical calibration classes.</li>
+        <li>For a metered configuration, demonstrate hard bounds on final rendered requests and live billed usage, document checked egress and credential handling, and obtain independent release approval.</li>
+      </ol>
+      <div class="cards">
+        <article class="card"><h4>Adapter trust tiers</h4><p>T0 first-party code is reviewed in FactLama. T1 is designed for signed and certified pinned partner adapters. T2 customer-hosted judges are a post-MVP out-of-process integration through a bounded network protocol.</p></article>
+        <article class="card"><h4>Models and multi-judge plans</h4><p>The optional FactLama SLM depends on evidence that it meets qualification requirements. The provenance format supports multiple attempts and linked judgments. Consensus and arbitrary ensemble behavior remain deferred under ADR-015.</p></article>
+        <article class="card"><h4>Storage extension</h4><p>Use the published domain ports and PostgreSQL contract as the reference. Operator-installed alternatives are post-MVP and require behavioral conformance covering atomic commits, leases, idempotency, tenant reads, and outbox recovery.</p></article>
+        <article class="card"><h4>Shared contracts</h4><p>For a cross-repository change, update the architecture decision and versioned schema, add valid and invalid fixtures, run producer/consumer compatibility tests, then coordinate publication and CI pins.</p></article>
+      </div>
+      <p class="source"><a href="#adr-018">Qualification thresholds</a><a href="#adr-019">Storage extension conformance</a></p>
+    </section>
+
+    <section class="chapter" id="decisions">
+      <h2>Architecture decisions</h2>
+      <p class="lede">Each record summarizes the decision and its practical consequence. The full decision records, acceptance evidence, and follow-ups are maintained privately by the project owner.</p>
+      <div class="adr-tools" hidden><label for="adr-filter">Find an ADR
+        <input type="search" id="adr-filter" placeholder="Try 026, capture, or qualification" aria-controls="adr-list">
+      </label><span class="adr-count" aria-live="polite"></span></div>
+      <div class="adr-list" id="adr-list">
+        <details id="adr-001"><summary><span class="adr-id mono">ADR-001</span> Repository boundaries</summary><p>Architecture defines shared contracts, cross-component decisions, and the delivery plan. Reliability owns evaluation and policy execution. Observability owns collection, scope-safe query, the SDK, and dashboards. Runtime components coordinate through versioned wire contracts.</p><p class="source"><a href="#architecture">Handbook section</a></p></details>
+        <details id="adr-002"><summary><span class="adr-id mono">ADR-002</span> Reliability Engine</summary><p>Make evidence-grounded verification a first-class capability. Accept explicit or extracted claims, assess supplied evidence, and expose structured outcomes, violations, policy recommendations, and provenance.</p><p class="source"><a href="#reliability">Handbook section</a></p></details>
+        <details id="adr-003"><summary><span class="adr-id mono">ADR-003</span> OpenTelemetry first</summary><p>Use OpenTelemetry for instrumentation and transport. Normalize and correlate telemetry inside FactLama, while retaining interoperable trace and span identifiers and an independently callable verification API.</p><p class="source"><a href="#observability">Handbook section</a></p></details>
+        <details id="adr-004"><summary><span class="adr-id mono">ADR-004</span> JudgeProvider abstraction</summary><p>Use a common bounded assessor interface rather than couple verification to a specific vendor. Normalize one claim, selected evidence, cited findings, usage, and failure semantics through the port.</p><p class="source"><a href="#judges">Handbook section</a></p></details>
+        <details id="adr-005"><summary><span class="adr-id mono">ADR-005</span> Evidence abstraction</summary><p>Represent evidence as a first-class item with identifiers and provenance. Prefer evidence supplied for the answer. Provider-specific retrieval or truth sources remain outside core verification.</p><p class="source"><a href="#reliability">Handbook section</a></p></details>
+        <details id="adr-006"><summary><span class="adr-id mono">ADR-006</span> Optional FactLama small language model</summary><p>A FactLama SLM is an optional provider and must justify its use against benchmarks. ADR-010 makes qualification and calibration apply to every evaluator.</p><p class="source"><a href="#extensions">Handbook section</a></p></details>
+        <details id="adr-007"><summary><span class="adr-id mono">ADR-007</span> Native dashboard</summary><p>Ship a focused AI observability UI over scoped Query APIs. Connect requests, traces, evaluations, claim findings, and model aggregates through the supported projections.</p><p class="source"><a href="#dashboard">Handbook section</a></p></details>
+        <details id="adr-008"><summary><span class="adr-id mono">ADR-008</span> Governed interaction storage</summary><p>Define explicit capture modes for sensitive historical content and keep metadata useful independently. ADR-020 separates temporary durable execution inputs. ADR-024 implements a separate opt-in investigation store.</p><p class="source"><a href="#governance">Handbook section</a></p></details>
+        <details id="adr-009"><summary><span class="adr-id mono">ADR-009</span> MVP reference stack</summary><p>Use Python API and worker services, TypeScript UI, PostgreSQL persistence, and OTLP/HTTP at the telemetry boundary. Docker Compose provides the initial integrated deployment.</p><p class="source"><a href="#quickstart">Handbook section</a></p></details>
+        <details id="adr-010"><summary><span class="adr-id mono">ADR-010</span> Evaluator qualification and calibration</summary><p>Use versioned agreement evidence, conformance, approved configurations, and calibration classes to interpret results and choose default evaluators. Compare like-for-like measurements so adapter changes remain visible.</p><p class="source"><a href="#extensions">Handbook section</a></p></details>
+        <details id="adr-011"><summary><span class="adr-id mono">ADR-011</span> Judge adapter trust tiers</summary><p>T0 adapters are first-party. T1 partner adapters require certification and pinned reviewed code. T2 customer judges run out of process with bounded access to data and credentials, and are a post-MVP integration.</p><p class="source"><a href="#extensions">Handbook section</a></p></details>
+        <details id="adr-012"><summary><span class="adr-id mono">ADR-012</span> Verification budgets</summary><p>Bound payloads, claims, evidence, deadlines, fan-out, calls and usage. Customer provider accounts own billing. ADR-026 adds the application-authorized aggregate reservation and per-evaluation accounting paths for metered use.</p><p class="source"><a href="#judges">Handbook section</a></p></details>
+        <details id="adr-013"><summary><span class="adr-id mono">ADR-013</span> Adversarial evidence handling</summary><p>Treat claims and evidence as untrusted data at the judge boundary. Keep instructions separate, enforce structured output and citation membership, and test that adversarial examples do not turn into unsupported claims marked as supported.</p><p class="source"><a href="#extensions">Handbook section</a></p></details>
+        <details id="adr-014"><summary><span class="adr-id mono">ADR-014</span> Provider lifecycle and compliance</summary><p>Separate registration, conformance, agreement reporting and tenant approval. Pin exact configurations, apply egress and compliance policy, audit lifecycle transitions, and account for revocation and drift.</p><p class="source"><a href="#extensions">Handbook section</a></p></details>
+        <details id="adr-015"><summary><span class="adr-id mono">ADR-015</span> Multi-judge reconciliation is deferred</summary><p>Keep arrays of attempts and contributing judgments in the contract so later ensembles or dispute handling can be added. The initial selective policy preserves a baseline and a subsequent assessment as distinct stages.</p><p class="source"><a href="#judges">Handbook section</a></p></details>
+        <details id="adr-016"><summary><span class="adr-id mono">ADR-016</span> Centralized component documentation</summary><p>Keep the system overview, component design docs, shared contracts, and task ledgers in Architecture. Code repositories hold their source, tests, and implementation entry points. Update the appropriate owner when a stable boundary changes.</p><p class="source"><a href="#architecture">Handbook section</a></p></details>
+        <details id="adr-017"><summary><span class="adr-id mono">ADR-017</span> Local, unmetered MVP</summary><p>The original MVP runs local evaluators with bounded workload. ADR-026 amends the first-party metered beta scope and keeps hard budget, live qualification, and release approval as enablement gates.</p><p class="source"><a href="#philosophy">Handbook section</a></p></details>
+        <details id="adr-018"><summary><span class="adr-id mono">ADR-018</span> Evaluator qualification thresholds</summary><p>Require held-out reporting, sample-size and per-label precision/recall gates, alongside zero adversarial support flips. Keep calibration evidence specific to the tested evaluator configuration.</p><p class="source"><a href="#extensions">Handbook section</a></p></details>
+        <details id="adr-019"><summary><span class="adr-id mono">ADR-019</span> Post-MVP storage backend extensions</summary><p>PostgreSQL is the shipped reference. Future operator-installed backends must preserve the domain port, atomic job/result/outbox transitions, tenant isolation, idempotency, and recovery in behavioral conformance.</p><p class="source"><a href="#extensions">Handbook section</a></p></details>
+        <details id="adr-020"><summary><span class="adr-id mono">ADR-020</span> Execution-input storage</summary><p>Separate verification capture from permission to retain durable inputs. The sync path uses no input persistence. Durable jobs require explicit encrypted input retention, independent expiry, and the supported key-aware restore profile.</p><p class="source"><a href="#governance">Handbook section</a></p></details>
+        <details id="adr-021"><summary><span class="adr-id mono">ADR-021</span> Span normalization and trace correlation</summary><p>Define pinned OTLP normalization and scope-safe span, trace, and evaluation joins. Use stable identities for replay and preserve the approved retirement identity rules. Normalized correlation passed independent G6 acceptance.</p><p class="source"><a href="#observability">Handbook section</a></p></details>
+        <details id="adr-022"><summary><span class="adr-id mono">ADR-022</span> Claim-level observability</summary><p>Add bounded claim findings and rationale codes to the metadata-only Reliability event. Treat absent legacy projections as unavailable. Count claims with no publishable finding without fabricating their statuses.</p><p class="source"><a href="#dashboard">Handbook section</a></p></details>
+        <details id="adr-023"><summary><span class="adr-id mono">ADR-023</span> Policy decision provenance</summary><p>Expose the selected policy and rule, bounded evaluation inputs, action, decision time, and mode. Preserve the factual outcome separately from the application's use of the policy recommendation.</p><p class="source"><a href="#reliability">Handbook section</a></p></details>
+        <details id="adr-024"><summary><span class="adr-id mono">ADR-024</span> Governed claim, evidence, and citation exposure</summary><p>Use an optional encrypted InteractionStore and separately authorized, audited reads to investigate original material. The dashboard relay forwards the caller's own authorization to Reliability. Older metadata-only events retain their existing shape.</p><p class="source"><a href="#governance">Handbook section</a></p></details>
+        <details id="adr-025"><summary><span class="adr-id mono">ADR-025</span> Tenant-scoped service discovery and log exploration</summary><p>Discover observed service and environment metadata within scope. Opt in to encrypted message storage and audited bounded reads or search. An independent authority governs fencing, retirement, restore and offboarding. Closure is conditional, with backup evidence and a follow-up browser check tracked separately.</p><p class="source"><a href="#logs">Handbook section</a></p></details>
+        <details id="adr-026"><summary><span class="adr-id mono">ADR-026</span> Selective LLM judges and hierarchical budgets</summary><p>Run the local baseline, escalate eligible findings or honor authorized force, and give application model configuration precedence. Track original context revisions, per-claim coverage and usage. Reserve and settle through trusted application policy and durable dispatch. Local validation passed, and live metered release acceptance remains open.</p><p class="source"><a href="#judges">Handbook section</a></p></details>
+        <details id="adr-027"><summary><span class="adr-id mono">ADR-027</span> Public deployment and documentation repositories</summary><p>Publish the Compose stack and this handbook as their own public repositories so the stack can be run and the documentation read without access to the private architecture repository. Release-gate machinery and acceptance evidence stay private, and the acceptance runner records the revision of the deploy repository whose stack it drove. Decision records stay private; these summaries are their public surface.</p><p class="source"><a href="https://github.com/Factlama/factlama-deploy">Deploy repository</a><a href="#architecture">Repository ownership</a></p></details>
+      </div>
+    </section>
+  </main>
+</div>
+<footer class="footer">
+  <div class="footer-inner"><span>FactLama Handbook · Architecture, Reliability, and Observability</span><a href="#top">Back to top ↑</a></div>
+</footer>
+<script>
+(() => {
+  const filter = document.getElementById("adr-filter");
+  const tools = filter.closest(".adr-tools");
+  const records = [...document.querySelectorAll("#adr-list details")];
+  const index = records.map((record) => ({
+    record,
+    text: record.textContent.toLocaleLowerCase()
+  }));
+  const updateFilter = () => {
+    const words = filter.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+    let visible = 0;
+    for (const { record, text } of index) {
+      record.hidden = !words.every((word) => text.includes(word));
+      if (!record.hidden) visible += 1;
+    }
+    tools.querySelector(".adr-count").textContent =
+      visible === 0 ? "No matching decisions" : visible + " of " + records.length + " decisions";
+  };
+  filter.addEventListener("input", updateFilter);
+  tools.hidden = false;
+  updateFilter();
+
+  for (const snippet of document.querySelectorAll(".snippet")) {
+    const bar = snippet.querySelector(".snippet-bar");
+    const button = document.createElement("button");
+    const label = bar.textContent.trim();
+    button.type = "button";
+    button.textContent = "Copy";
+    button.setAttribute("aria-label", "Copy " + label);
+    bar.append(button);
+    let reset;
+    button.addEventListener("click", async () => {
+      const code = snippet.querySelector("code");
+      const value = code.textContent;
+      try {
+        await navigator.clipboard.writeText(value);
+        button.textContent = "Copied";
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        button.textContent = document.execCommand?.("copy") ? "Copied" : "Selected";
+      }
+      clearTimeout(reset);
+      reset = setTimeout(() => { button.textContent = "Copy"; }, 2000);
+    });
+  }
+
+  const currentLinks = [...document.querySelectorAll(".sidebar a")];
+  const markCurrent = (id) => {
+    for (const link of currentLinks) {
+      if (link.hash === "#" + id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  const findDestination = () => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) return;
+    if (target.matches("#adr-list details")) {
+      if (target.hidden) {
+        filter.value = "";
+        updateFilter();
+      }
+      target.open = true;
+    }
+    const chapter = target.closest(".chapter");
+    if (chapter) markCurrent(chapter.id);
+  };
+  window.addEventListener("hashchange", findDestination);
+  findDestination();
+  const mobileNav = document.querySelector(".mobile-nav");
+  mobileNav.addEventListener("click", (event) => {
+    if (event.target.closest("a")) mobileNav.open = false;
+  });
+})();
+</script>
+</body>
+</html>
