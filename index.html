@@ -455,6 +455,7 @@ finally:
         </article>
       </div>
       <p class="prose">Both paths accept the same verification request and return the same result shape. You can therefore write the integration once, ship it deterministic, and let an operator turn a judge on later without touching application code. What you must <em>not</em> do is assume the stronger path is active: a request asking for a judge on a deployment that has none still returns HTTP 200 and a verdict. <a href="#judge-evidence">Checking which tier decided</a> is part of the integration, not an afterthought.</p>
+      <p class="prose">Use the Python SDK example below, or call the Reliability API directly from <a href="#api-node">Node.js</a> or <a href="#api-java">Java</a>.</p>
 
       <h3>Without a judge: the deterministic path</h3>
       <p class="prose">Install the SDK from the <code>factlama-observability</code> checkout, point it at the running stack, and send one answer with the material it was supposed to be grounded in. The <code>evidence</code> you pass is the whole universe the evaluator is allowed to use &mdash; it retrieves nothing on your behalf, so a claim that is true in the world but absent from your evidence is correctly reported as unsupported.</p>
@@ -642,6 +643,222 @@ curl --fail-with-body -sS \
   -H 'Authorization: Bearer demo-key' \
   'http://localhost:8000/v0.1/verification-jobs/JOB_ID'</code></pre></div>
       <p class="prose">Poll with bounded backoff. A job moves through <code>QUEUED</code>, <code>RUNNING</code>, and a terminal state of <code>SUCCEEDED</code>, <code>FAILED</code>, or <code>CANCELLED</code>. Follow <code>result_url</code> after success and inspect its actual verdict. Keep the same idempotency key on submission retries for the same canonical request. Changing the request under a used key returns <code>409 CONFLICT</code>. The correlation <code>request_id</code> has its own purpose.</p>
+
+      <h4 id="api-language-setup">Call the Reliability API from Node.js or Java</h4>
+      <p class="prose">Run the <a href="#quickstart">local stack</a>, then set these variables in the terminal that runs your application. The demo key is for the local stack. In a hosted deployment, use its HTTPS API URL and the scoped bearer credential issued for your project and application. Keep the key in your backend.</p>
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Terminal</span><span class="snippet-role">configure the local API connection</span></div><pre><code data-lang="bash">export FACTLAMA_API_URL=http://localhost:8000
+export FACTLAMA_API_KEY=demo-key
+export FACTLAMA_PROJECT_ID=demo-project
+export FACTLAMA_APPLICATION_ID=demo-app</code></pre></div>
+      <p class="prose">Both examples submit the same answer and evidence. By default they call <code>POST /v0.1/verifications</code> and print the result. With <code>--async</code> they explicitly request <code>DURABLE_ENCRYPTED</code> input storage, submit to <code>POST /v0.1/verification-jobs</code>, poll the job, then fetch the result by evaluation ID. The credential needs the durable execution storage grant for that mode. The sample starts a new evaluation each time you run it. If your application retries a submission, reuse its original body and <code>Idempotency-Key</code>.</p>
+
+      <h4 id="api-node">Node.js with fetch</h4>
+      <p class="prose">Use Node.js 22 or later. Save the example as <code>factlama.mjs</code> and run <code>node factlama.mjs</code> or <code>node factlama.mjs --async</code>.</p>
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">JavaScript</span><span class="snippet-role">factlama.mjs</span></div><pre><code>import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
+
+function config(name) {
+  const value = process.env[name];
+  if (!value) throw new Error("Set " + name + " before running the example");
+  return value;
+}
+
+const baseUrl = config("FACTLAMA_API_URL").replace(/\/+$/, "");
+const apiKey = config("FACTLAMA_API_KEY");
+const statement = "Paris is the capital of France.";
+const request = {
+  schema_version: "0.1",
+  request_id: randomUUID(),
+  project_id: config("FACTLAMA_PROJECT_ID"),
+  application_id: config("FACTLAMA_APPLICATION_ID"),
+  answer: statement,
+  claims: [{ claim_id: "c1", text: statement }],
+  evidence: [{ evidence_id: "e1", content: statement }],
+};
+
+async function call(method, path, expectedStatus, body, idempotencyKey) {
+  const headers = { Authorization: "Bearer " + apiKey };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
+  const response = await fetch(baseUrl + path, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(10_000),
+    redirect: "error",
+  });
+  if (response.status !== expectedStatus) {
+    throw new Error(method + " " + path + " returned HTTP " + response.status);
+  }
+  return response.json();
+}
+
+async function verifyAsync() {
+  const body = {
+    ...request,
+    policy: { id: "handbook-demo", execution_storage: { mode: "DURABLE_ENCRYPTED" } },
+  };
+  let job = await call("POST", "/v0.1/verification-jobs", 202, body, randomUUID());
+  const jobPath = "/v0.1/verification-jobs/" + encodeURIComponent(job.job_id);
+  const deadline = performance.now() + 60_000;
+  while (job.state === "QUEUED" || job.state === "RUNNING") {
+    if (performance.now() &gt;= deadline) throw new Error("Timed out polling " + job.job_id);
+    await delay(1000);
+    job = await call("GET", jobPath, 200);
+  }
+  if (job.state !== "SUCCEEDED") throw new Error("Job " + job.job_id + " is " + job.state);
+  return call("GET", "/v0.1/verifications/" + encodeURIComponent(job.evaluation_id), 200);
+}
+
+const result = process.argv.includes("--async")
+  ? await verifyAsync()
+  : await call("POST", "/v0.1/verifications", 200, request);
+console.log(result.evaluation_id, result.status, result.verdict);
+for (const claim of result.claims) console.log(claim.claim_id, claim.verdict);</code></pre></div>
+
+      <h4 id="api-java">Java with HttpClient</h4>
+      <p class="prose">Use JDK 17 or later and Maven 3.9 or later. Save the two files below as <code>pom.xml</code> and <code>src/main/java/FactLamaExample.java</code> in the same Maven project. The example uses the JDK HTTP client and Jackson for JSON.</p>
+      <details class="card"><summary>Maven configuration</summary>
+        <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">XML</span><span class="snippet-role">pom.xml</span></div><pre><code>&lt;project xmlns="http://maven.apache.org/POM/4.0.0"&gt;
+  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+  &lt;groupId&gt;example&lt;/groupId&gt;
+  &lt;artifactId&gt;factlama-api-example&lt;/artifactId&gt;
+  &lt;version&gt;1.0.0&lt;/version&gt;
+  &lt;properties&gt;
+    &lt;maven.compiler.release&gt;17&lt;/maven.compiler.release&gt;
+    &lt;project.build.sourceEncoding&gt;UTF-8&lt;/project.build.sourceEncoding&gt;
+  &lt;/properties&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;com.fasterxml.jackson.core&lt;/groupId&gt;
+      &lt;artifactId&gt;jackson-databind&lt;/artifactId&gt;
+      &lt;version&gt;2.23.0&lt;/version&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+  &lt;build&gt;
+    &lt;plugins&gt;
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+        &lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;
+        &lt;version&gt;3.15.0&lt;/version&gt;
+      &lt;/plugin&gt;
+      &lt;plugin&gt;
+        &lt;groupId&gt;org.codehaus.mojo&lt;/groupId&gt;
+        &lt;artifactId&gt;exec-maven-plugin&lt;/artifactId&gt;
+        &lt;version&gt;3.8.0&lt;/version&gt;
+        &lt;configuration&gt;
+          &lt;mainClass&gt;FactLamaExample&lt;/mainClass&gt;
+        &lt;/configuration&gt;
+      &lt;/plugin&gt;
+    &lt;/plugins&gt;
+  &lt;/build&gt;
+&lt;/project&gt;</code></pre></div>
+      </details>
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Java</span><span class="snippet-role">src/main/java/FactLamaExample.java</span></div><pre><code>import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.UUID;
+
+public class FactLamaExample {
+    private final ObjectMapper json = new ObjectMapper();
+    private final HttpClient http = HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(5)).build();
+    private final String baseUrl = config("FACTLAMA_API_URL").replaceAll("/+$", "");
+    private final String apiKey = config("FACTLAMA_API_KEY");
+
+    private static String config(String name) {
+        String value = System.getenv(name);
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException("Set " + name + " before running the example");
+        }
+        return value;
+    }
+
+    private ObjectNode verificationRequest() {
+        String statement = "Paris is the capital of France.";
+        ObjectNode body = json.createObjectNode();
+        body.put("schema_version", "0.1");
+        body.put("request_id", UUID.randomUUID().toString());
+        body.put("project_id", config("FACTLAMA_PROJECT_ID"));
+        body.put("application_id", config("FACTLAMA_APPLICATION_ID"));
+        body.put("answer", statement);
+        body.putArray("claims").addObject().put("claim_id", "c1").put("text", statement);
+        body.putArray("evidence").addObject().put("evidence_id", "e1").put("content", statement);
+        return body;
+    }
+
+    private JsonNode call(String path, int expected, JsonNode body, String key)
+            throws IOException, InterruptedException {
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(baseUrl + path))
+            .header("Authorization", "Bearer " + apiKey)
+            .timeout(Duration.ofSeconds(10));
+        if (key != null) builder.header("Idempotency-Key", key);
+        if (body == null) {
+            builder.GET();
+        } else {
+            builder.header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)));
+        }
+        HttpResponse&lt;String&gt; response = http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() != expected) {
+            throw new IOException(path + " returned HTTP " + response.statusCode());
+        }
+        return json.readTree(response.body());
+    }
+
+    private JsonNode verifyAsync(ObjectNode body) throws IOException, InterruptedException {
+        ObjectNode policy = body.putObject("policy");
+        policy.put("id", "handbook-demo");
+        policy.putObject("execution_storage").put("mode", "DURABLE_ENCRYPTED");
+        JsonNode job = call("/v0.1/verification-jobs", 202, body, UUID.randomUUID().toString());
+        String jobId = job.path("job_id").asText();
+        String jobPath = "/v0.1/verification-jobs/" + URLEncoder.encode(jobId, StandardCharsets.UTF_8);
+        long deadline = System.nanoTime() + Duration.ofSeconds(60).toNanos();
+        while (true) {
+            String state = job.path("state").asText();
+            switch (state) {
+                case "SUCCEEDED":
+                    String evaluationId = URLEncoder.encode(job.path("evaluation_id").asText(),
+                        StandardCharsets.UTF_8);
+                    return call("/v0.1/verifications/" + evaluationId, 200, null, null);
+                case "QUEUED":
+                case "RUNNING":
+                    if (System.nanoTime() &gt;= deadline) throw new IOException("Timed out polling " + jobId);
+                    Thread.sleep(1000);
+                    job = call(jobPath, 200, null, null);
+                    break;
+                default:
+                    throw new IOException("Job " + jobId + " is " + state);
+            }
+        }
+    }
+
+    public static void main(String[] args) throws IOException, InterruptedException {
+        FactLamaExample client = new FactLamaExample();
+        ObjectNode body = client.verificationRequest();
+        JsonNode result = args.length &gt; 0 &amp;&amp; args[0].equals("--async")
+            ? client.verifyAsync(body)
+            : client.call("/v0.1/verifications", 200, body, null);
+        System.out.printf("%s %s %s%n", result.path("evaluation_id").asText(),
+            result.path("status").asText(), result.path("verdict").asText());
+        for (JsonNode claim : result.path("claims")) {
+            System.out.printf("%s %s%n", claim.path("claim_id").asText(), claim.path("verdict").asText());
+        }
+    }
+}</code></pre></div>
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Terminal</span><span class="snippet-role">run the Java example from the project directory</span></div><pre><code data-lang="bash">mvn -q compile exec:java
+mvn -q compile exec:java -Dexec.args=--async</code></pre></div>
+      <p class="prose">On the local demo, both languages print an evaluation ID followed by <code>COMPLETED PASS</code> and <code>c1 SUPPORTED</code>. A job's <code>SUCCEEDED</code> state only confirms that a result exists. Your application should read that result's <code>status</code>, <code>verdict</code>, and individual claims.</p>
+      <p class="prose">Direct HTTP clients can send the same <code>judge_profile</code>, <code>force_judge_call</code>, and <code>disable_judge_call</code> fields described in <a href="#judges">Judges and budgets</a>. The application builds those fields in its request body when needed. Environment settings interpreted by the Python SDK have no effect on these examples. On a judge-enabled deployment, <a href="#judge-evidence">check the returned attempt and claim stage</a> to confirm a judge ran.</p>
+      <p class="prose">To link a durable evaluation to an existing application trace, pass its <code>trace_id</code> and <code>span_id</code> in the verification body and export that span to the <a href="#api-collector">Collector</a>. Use the evaluation ID to find the durable result in the <a href="#dashboard">dashboard</a> after it reaches Observability.</p>
 
       <h3 id="api-collector">Collector ingress</h3>
       <div class="table-wrap" role="region" aria-label="Collector endpoints" tabindex="0"><table class="endpoint">
