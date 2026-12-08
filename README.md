@@ -2,6 +2,8 @@
 
 # FactLama documentation
 
+**FactLama is an open-source LLM observability and reliability engine.**
+
 The FactLama handbook: product philosophy, system architecture, the
 anatomy of a trace, API reference, configuration, privacy model, and a summary
 of every architecture decision.
