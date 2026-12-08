@@ -70,6 +70,15 @@ section.chapter{padding:clamp(2.55rem,6vw,4.65rem) 0;border-bottom:1px solid var
 .card{background:var(--card);border:1px solid var(--line);padding:1.1rem 1.2rem;border-radius:8px;min-width:0}
 .card h3,.card h4{margin:0 0 .5rem}
 .card p:last-child,.callout p:last-child{margin-bottom:0}
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;margin:1.25rem 0 .4rem}
+.path{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:1.05rem 1.15rem;min-width:0;display:flex;flex-direction:column;gap:.5rem}
+.path.judged{border-color:#b9cdc0;background:linear-gradient(var(--soft),var(--card) 62%)}
+.path h3{margin:0;font-size:1.08rem}
+.path .tag{align-self:flex-start}
+.path p{margin:0;font-size:.93rem;color:var(--muted)}
+.path dl{margin:.1rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:.2rem .6rem;font-size:.88rem}
+.path dt{color:var(--muted)}
+.path dd{margin:0}
 .callout{border-left:4px solid var(--green);padding:.85rem 1rem;background:var(--soft);margin:1rem 0;border-radius:0 6px 6px 0}
 .callout.gated{background:var(--gold-bg);border-color:#ac7827;color:#4b3c21}
 .tag{display:inline-block;font-size:.74rem;font-weight:700;letter-spacing:.015em;line-height:1.35;padding:.19rem .49rem;border-radius:4px;background:var(--soft);color:#174e40;white-space:nowrap}
@@ -87,7 +96,20 @@ td:first-child{min-width:6rem}
 .endpoint th:nth-child(2){min-width:14rem}
 .endpoint td:nth-child(2){overflow-wrap:anywhere}
 .method{font-family:var(--mono);font-weight:700;color:#1f5b50;font-size:.76rem}
-.snippet{border:1px solid #315451;border-radius:7px;overflow:hidden;background:var(--code);color:#ecf9f1;margin:.85rem 0 1.2rem}
+.snippet{border:1px solid #2b4a47;border-radius:10px;overflow:hidden;background:var(--code);color:#e8f6ec;margin:1.1rem 0 1.5rem;box-shadow:0 1px 2px rgba(22,42,40,.06),0 6px 18px -12px rgba(22,42,40,.35)}
+.snippet-lang{flex:none;display:inline-block;font-family:var(--mono);font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:#0f2423;background:var(--cyan);border-radius:999px;padding:.17em .6em;font-weight:600}
+.snippet-role{flex:1;min-width:0;color:#9fbdb4;font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snippet-copy{flex:none;font:inherit;font-size:.72rem;color:#bcd9cd;background:transparent;border:1px solid #3c5956;border-radius:6px;padding:.2em .55em;cursor:pointer}
+.snippet-copy:hover,.snippet-copy:focus-visible{color:#0f2423;background:var(--cyan);border-color:var(--cyan)}
+.snippet pre{font-family:var(--mono);font-size:.845rem;line-height:1.62;padding:1.05rem 1.2rem;white-space:pre;overflow-x:auto}
+/* One palette for every language, drawn from the page's own accents so code reads
+   as part of the document rather than as a pasted terminal. */
+.tok-c{color:#7f9d93;font-style:italic}
+.tok-s{color:#bfe9c9}
+.tok-k{color:#9dedcc;font-weight:600}
+.tok-n{color:#f0cf8e}
+.tok-y{color:#cfe7ff}
+.tok-p{color:#8fb0a7}
 .snippet-bar{min-height:2.45rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem;color:#dae9dd;border-bottom:1px solid #3c5956;padding:.25rem .78rem;font-size:.79rem}
 .snippet button{background:#2c4d48;color:#fff;border:1px solid #69837d;border-radius:4px;padding:.18rem .51rem;cursor:pointer;font:inherit}
 .snippet button:hover{background:#395c54}
@@ -129,7 +151,7 @@ figure{margin:1.2rem 0}
   .mobile-nav nav{display:flex;gap:.35rem .9rem;flex-wrap:wrap;font-size:.86rem;padding:.6rem 0 .15rem}
 }
 @media(max-width:650px){
-  .hero-inner,.cards,.arch-foot{grid-template-columns:1fr}
+  .hero-inner,.cards,.paths,.arch-foot{grid-template-columns:1fr}
   .hero-inner{gap:1.4rem}.top-links{gap:.35rem .75rem}.top-links a:first-child{display:none}
   .split{gap:.4rem}.arch{padding:.52rem}.lane{padding:.35rem}.arch-node{padding:.47rem .42rem}.arch-node span{font-size:.75rem}
   th,td{padding:.54rem .62rem}
@@ -138,7 +160,13 @@ figure{margin:1.2rem 0}
 @media print{
   .topbar,.hero-links,.sidebar,.mobile-nav,.snippet button,.adr-tools,.footer{display:none!important}
   .shell,.hero-inner{display:block;padding:0}
-  .hero,body,.snippet{background:white;color:#151515}
+  .hero,body,.snippet{background:white;color:#151515;box-shadow:none}
+  .paths{grid-template-columns:minmax(0,1fr)}
+  .path,.path.judged{background:white;border-color:#999;break-inside:avoid}
+  .snippet-lang{background:#e6f0e9;color:#151515}
+  .snippet-role{color:#4a4a4a}
+  .snippet-copy{display:none}
+  .tok-c,.tok-s,.tok-k,.tok-n,.tok-y,.tok-p{color:#151515;font-style:normal;font-weight:400}
   .hero-map{display:none}.kicker,.hero-lede,pre code,.snippet-bar{color:#151515}
   section.chapter{padding:1.3rem 0;break-inside:auto}
   h2,h3{break-after:avoid}
@@ -185,6 +213,7 @@ figure{margin:1.2rem 0}
       <a href="#architecture">System architecture</a>
       <a href="#reliability">Reliability</a>
       <a href="#observability">Observability and SDK</a>
+      <a href="#integrate">Use in your application</a>
       <a href="#api">API reference</a>
       <a href="#configuration">Configuration</a>
       <a href="#judges">Judges and budgets</a>
@@ -197,7 +226,7 @@ figure{margin:1.2rem 0}
     </nav>
   </aside>
   <details class="mobile-nav"><summary>In this handbook</summary><nav aria-label="Mobile handbook contents">
-    <a href="#philosophy">Philosophy</a><a href="#quickstart">Quickstart</a><a href="#architecture">Architecture</a><a href="#reliability">Reliability</a><a href="#observability">Observability and SDK</a><a href="#api">API</a><a href="#configuration">Configuration</a><a href="#judges">Judges</a><a href="#dashboard">Dashboard</a><a href="#logs">Logs</a><a href="#governance">Data and privacy</a><a href="#operations">Operations</a><a href="#extensions">Extensions</a><a href="#decisions">26 ADRs</a>
+    <a href="#philosophy">Philosophy</a><a href="#quickstart">Quickstart</a><a href="#architecture">Architecture</a><a href="#reliability">Reliability</a><a href="#observability">Observability and SDK</a><a href="#integrate">Use in your app</a><a href="#api">API</a><a href="#configuration">Configuration</a><a href="#judges">Judges</a><a href="#dashboard">Dashboard</a><a href="#logs">Logs</a><a href="#governance">Data and privacy</a><a href="#operations">Operations</a><a href="#extensions">Extensions</a><a href="#decisions">26 ADRs</a>
   </nav></details>
   <main id="main">
     <section class="chapter" id="philosophy">
@@ -227,7 +256,7 @@ figure{margin:1.2rem 0}
     <section class="chapter" id="quickstart">
       <h2>Quickstart</h2>
       <p class="lede">Use Docker Compose v2 and three sibling checkouts. The local profile starts PostgreSQL, runs both migration sets, and exposes the APIs and dashboard.</p>
-      <div class="snippet"><div class="snippet-bar">Terminal · create the local stack</div><pre><code>mkdir -p factlama-workspace
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Terminal</span><span class="snippet-role">create the local stack</span></div><pre><code data-lang="bash">mkdir -p factlama-workspace
 cd factlama-workspace
 git clone https://github.com/Factlama/factlama-deploy.git
 git clone https://github.com/Factlama/factlama-reliability.git
@@ -246,7 +275,7 @@ python3 smoke_test.py</code></pre></div>
         <tr><td>Dashboard</td><td><code>http://localhost:3010</code></td><td>Open the UI and enter the demo bearer credential in Settings.</td></tr></tbody>
       </table></div>
       <h3>Verify a single claim</h3>
-      <div class="snippet"><div class="snippet-bar">Terminal · synchronous verification</div><pre><code>curl --fail-with-body -sS http://localhost:8000/v0.1/verifications \
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Terminal</span><span class="snippet-role">synchronous verification</span></div><pre><code data-lang="bash">curl --fail-with-body -sS http://localhost:8000/v0.1/verifications \
   -H 'Authorization: Bearer demo-key' \
   -H 'Content-Type: application/json' \
   --data-binary @- &lt;&lt;'JSON'
@@ -343,9 +372,9 @@ JSON</code></pre></div>
       </div>
       <h3>Send traces and evaluate from Python</h3>
       <p class="prose">From the <code>factlama-observability</code> checkout, install the SDK extra into your application's Python environment. The example below assumes the demo stack is running.</p>
-      <div class="snippet"><div class="snippet-bar">Terminal · install the SDK and set the demo key</div><pre><code>python -m pip install -e '.[sdk]'
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Terminal</span><span class="snippet-role">install the SDK and set the demo key</span></div><pre><code data-lang="bash">python -m pip install -e '.[sdk]'
 export FACTLAMA_SDK_API_KEY=demo-key</code></pre></div>
-      <div class="snippet"><div class="snippet-bar">Python · generation telemetry and explicit verification</div><pre><code>import os
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Python</span><span class="snippet-role">generation telemetry and explicit verification</span></div><pre><code data-lang="python">import os
 from sdk.client import FactLamaClient
 from sdk.config import FactLamaConfig
 
@@ -370,24 +399,192 @@ try:
         "answer": answer,
         "evidence": [{"evidence_id": "e1", "content": answer}],
     })
-      result_body = result.result
-      print(result_body["evaluation_id"])
+    result_body = result.result
+    print(result_body["evaluation_id"])
 
-      # HTTP 200 and PASS do not mean a judge ran. Check the attempts.
-      provenance = result_body.get("provenance", {})
-      attempts = provenance.get("judge_attempts", [])
-      completed = [a for a in attempts if a.get("status") == "COMPLETED"]
-      print("effective mode:", provenance.get("effective_judge_mode"))
-      if completed:
-          print("judged by:", completed[0]["provider_id"], completed[0]["model_id"])
-      else:
-          # DETERMINISTIC_ONLY with OPERATOR_DISABLED and zero attempts means the
-          # deployment has no judge wired -- the verdict came from the local evaluator.
-          print("no external attempt:", provenance.get("judge_unavailable_reason"))
+    # HTTP 200 does not mean a judge ran, and it does not mean the evaluation
+    # completed -- a successful response can carry an abstention. See "Use
+    # FactLama in your application" for the provenance and status checks.
+    print(result_body["status"], result_body["verdict"])
 finally:
     client.close()</code></pre></div>
       <p class="prose">For a trace with a durable evaluation event, use <code>submit_verification(request, idempotency_key=...)</code> with the authorized execution policy below, then poll <code>get_verification_job(job_id)</code>. The ordinary synchronous API returns the result directly. An opted-in InteractionStore capture is a separate write path. A collector outage affects telemetry delivery, while a failed verification call is reported to your application.</p>
       <p class="source"><a href="https://github.com/Factlama/factlama-observability/tree/main/examples">Application examples</a><a href="#adr-021">Correlation contract</a></p>
+    </section>
+
+    <section class="chapter" id="integrate">
+      <h2>Use FactLama in your application</h2>
+      <p class="lede">Two supported integration shapes, one request contract. The difference is <em>what decides</em> a claim &mdash; a local evaluator that runs in the Reliability service, or a registered external judge an operator provisions &mdash; and how much you must set up before either returns an answer you can act on.</p>
+      <div class="paths">
+        <article class="path">
+          <span class="tag">Works from a fresh checkout</span>
+          <h3>Without a judge</h3>
+          <p>The local evaluator decides every claim. No credentials, no model spend, no operator wiring. This is the default and the path to evaluate FactLama today.</p>
+          <dl>
+            <dt>Decides</dt><dd>Local deterministic evaluator</dd>
+            <dt>Set up</dt><dd>Run the stack, send a request</dd>
+            <dt>Per call</dt><dd>No model cost; single-digit ms of evaluation</dd>
+            <dt>Reports</dt><dd>One attempt from <code>rule-based</code>, with no <code>profile_id</code></dd>
+          </dl>
+        </article>
+        <article class="path judged">
+          <span class="tag">Needs an operator</span>
+          <h3>With a judge</h3>
+          <p>Eligible claims get a separate single-claim judgment from a pinned, qualified model. The local result is still produced and preserved alongside it.</p>
+          <dl>
+            <dt>Decides</dt><dd>Registered judge, per eligible claim</dd>
+            <dt>Set up</dt><dd>Deployment module, approved profile, credential, budget</dd>
+            <dt>Per call</dt><dd>Provider tokens and latency per judged claim</dd>
+            <dt>Reports</dt><dd>Attempts naming a <code>profile_id</code>, <code>provider_id</code> and <code>model_id</code></dd>
+          </dl>
+        </article>
+      </div>
+      <p class="prose">Both paths accept the same verification request and return the same result shape. You can therefore write the integration once, ship it deterministic, and let an operator turn a judge on later without touching application code. What you must <em>not</em> do is assume the stronger path is active: a request asking for a judge on a deployment that has none still returns HTTP 200 and a verdict. <a href="#judge-evidence">Checking which tier decided</a> is part of the integration, not an afterthought.</p>
+
+      <h3>Without a judge: the deterministic path</h3>
+      <p class="prose">Install the SDK from the <code>factlama-observability</code> checkout, point it at the running stack, and send one answer with the material it was supposed to be grounded in. The <code>evidence</code> you pass is the whole universe the evaluator is allowed to use &mdash; it retrieves nothing on your behalf, so a claim that is true in the world but absent from your evidence is correctly reported as unsupported.</p>
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Terminal</span><span class="snippet-role">install the SDK into your application environment</span></div><pre><code data-lang="bash">python -m pip install -e '.[sdk]'
+export FACTLAMA_SDK_API_KEY=demo-key</code></pre></div>
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Python</span><span class="snippet-role">verify a generated answer against its evidence</span></div><pre><code data-lang="python">import os
+
+from sdk.client import FactLamaClient
+from sdk.config import FactLamaConfig
+
+client = FactLamaClient(FactLamaConfig(
+    collector_url="http://localhost:8001",
+    reliability_api_url="http://localhost:8000",
+    api_key=os.environ["FACTLAMA_SDK_API_KEY"],
+    project_id="demo-project",
+    application_id="demo-app",
+    service_name="support-assistant",
+))
+
+PASSAGE = (
+    "Owl Beam Smart Projector Light (SKU OSC-SMH-009) — $85.54, "
+    "259 units in stock, 24-month warranty."
+)
+
+try:
+    # Wrap the generation you already do. The span supplies the correlation
+    # IDs that tie this answer to its evaluation.
+    with client.llm_span(provider="demo", model="synthetic") as generation:
+        answer = (
+            "The Owl Beam Smart Projector Light costs $85.54 "
+            "and supports 500 lb."
+        )
+
+    response = client.verify({
+        "schema_version": "0.1",
+        "request_id": "support-assistant-0001",
+        "project_id": "demo-project",
+        "application_id": "demo-app",
+        "trace_id": generation.trace_id,
+        "interaction_id": generation.interaction_id,
+        "answer": answer,
+        "evidence": [{"evidence_id": "catalog-1", "content": PASSAGE}],
+        # Identify the prompt and retrieval settings that produced the answer,
+        # so a later regression can be attributed to a specific revision.
+        "application_context_version": "support-assistant.2026-12-08",
+    })
+    result = response.result
+
+    # Branch on the evaluation outcome before reading any score: a successful
+    # HTTP response can carry an abstention, whose scores are not applicable.
+    print(result["status"], result["verdict"])
+
+    for claim in result["claims"]:
+        print(" ", claim["verdict"], "--", claim["text"])
+
+    groundedness = result["scores"]["groundedness"]
+    if groundedness["status"] == "MEASURED":
+        print("groundedness", groundedness["value"])
+    else:
+        # Nothing checkable reached scoring -- a refusal or a pleasantry.
+        print("not applicable:", result.get("abstention_reason"))
+finally:
+    client.close()</code></pre></div>
+      <p class="prose">The answer above mixes one claim the passage states with one it does not, which is the ordinary case in production and the reason claim-level output exists:</p>
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Output</span><span class="snippet-role">what the example above prints</span></div><pre><code data-lang="text">COMPLETED PARTIAL
+  SUPPORTED -- The Owl Beam Smart Projector Light costs $85.54
+  UNSUPPORTED -- supports 500 lb.
+groundedness 0.5</code></pre></div>
+      <p class="prose">Note what the overall verdict does <em>not</em> do: it does not collapse to a failure because one claim was unsupported, and it does not hide which one. <code>PARTIAL</code> plus the claim list is the signal your product acts on &mdash; surfacing the unsupported sentence for review, or asking for regeneration with the missing material retrieved.</p>
+      <h4>What the local evaluator actually decides</h4>
+      <p class="prose">The deterministic tier is narrow by construction, and the table below is what the released build does &mdash; measured against it, not a description of intent. Read it before you act on a verdict, because two of these rows are places where the local tier affirms a claim it should not.</p>
+      <div class="table-wrap" role="region" aria-label="Deterministic tier behaviour" tabindex="0"><table>
+        <thead><tr><th scope="col">The answer&hellip;</th><th scope="col">Released local tier returns</th><th scope="col">Example against &ldquo;&hellip; &mdash; $85.54, 259 units in stock, 24-month warranty&rdquo;</th></tr></thead>
+        <tbody>
+          <tr><td>restates a value the passage states</td><td><code>SUPPORTED</code></td><td>&ldquo;costs $85.54&rdquo;, &ldquo;has 259 units in stock&rdquo;, &ldquo;has a 24-month warranty&rdquo;</td></tr>
+          <tr><td>states a conflicting value on a field it compares</td><td><code>CONTRADICTED</code></td><td>&ldquo;has 11 units in stock&rdquo;, &ldquo;has a 12-month warranty&rdquo;</td></tr>
+          <tr><td>asserts something the passage is silent on</td><td><code>UNSUPPORTED</code></td><td>&ldquo;supports 500 lb&rdquo;</td></tr>
+          <tr><td>paraphrases loosely or requires inference</td><td><code>UNSUPPORTED</code></td><td>&ldquo;is under a hundred dollars&rdquo;</td></tr>
+          <tr><td>states a conflicting value it cannot align</td><td><code>INSUFFICIENT_EVIDENCE</code></td><td>&ldquo;costs $92.00&rdquo; &mdash; wrong, but <em>not</em> reported as a contradiction</td></tr>
+          <tr><td>reverses the roles in a relationship</td><td><code>SUPPORTED</code> &mdash; wrongly</td><td>&ldquo;The plug supplies NovaTech&rdquo; from &ldquo;NovaTech supplies the plug&rdquo;</td></tr>
+          <tr><td>drops a modal from a hedged statement</td><td><code>SUPPORTED</code> &mdash; wrongly</td><td>&ldquo;does not cover accidental damage&rdquo; from &ldquo;<em>may</em> not cover accidental damage&rdquo;</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout gated"><strong>The last two rows are known defects, not design.</strong><p>The released local evaluator compares the words a claim and a passage share without modelling who did what to whom, so a reversed relationship and a de-hedged statement both read as restatements. Treat a local <code>SUPPORTED</code> as &ldquo;the passage contains these values&rdquo;, not as &ldquo;this sentence is true of the passage.&rdquo; If your product acts on affirmation &mdash; showing a user a green tick, suppressing a review &mdash; put a judge on those claims or show the cited passage and let a person read it. Fixes for both classes are in progress and will arrive with a new evaluator version, which you can detect from <code>provenance.evaluator_version</code>.</p></div>
+      <p class="prose">The fifth row deserves its own warning, because it is the one that surprises people in production. A claim the evaluator cannot align lands on <code>INSUFFICIENT_EVIDENCE</code>, and that is <em>not</em> counted as a hallucination or a contradiction. A single such claim makes the whole evaluation <code>ABSTAINED</code> with verdict <code>ABSTAIN</code>, and the wrong-price answer above returns <code>groundedness</code>, <code>hallucination_risk</code> and <code>contradiction_risk</code> all <code>0.0</code> with a <code>HUMAN_REVIEW</code> policy action. A risk score of zero therefore does not mean the answer was fine &mdash; branch on <code>status</code> and <code>verdict</code> first, and only read the scores once you know the evaluation did not abstain.</p>
+      <div class="callout"><strong>Read <code>UNSUPPORTED</code> as &ldquo;this tier did not establish it,&rdquo; not as &ldquo;this is false.&rdquo;</strong><p>A correct paraphrase and an outright fabrication both land there, and the local evaluator does not separate them. Only <code>CONTRADICTED</code> carries a positive finding of conflict, and as the table shows, it is reached on a narrower set of cases than you might expect.</p></div>
+      <p class="prose">Two consequences for application design. Treat the policy decision as a recommendation your workflow applies, with the rule ID and policy version recorded for the audit trail &mdash; FactLama does not block anything on your behalf. And compare scores only across evaluations with measured coverage and a compatible calibration class; a ratio computed over two applicable claims is not a metric to trend against one computed over forty.</p>
+      <h3>With a judge: adding an external model</h3>
+      <p class="prose">An operator provisions the judge; your application selects it. The three request fields are <code>judge_profile</code>, <code>force_judge_call</code>, and <code>disable_judge_call</code>, and the SDK can fill the first two from the application's own environment so that turning a judge on is a deployment change rather than a code change.</p>
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Terminal</span><span class="snippet-role">select a registered judge profile for this application</span></div><pre><code data-lang="bash"># A complete, registered profile reference. The three fields are required;
+# force_judge_call is optional and defaults to false.
+export FACTLAMA_APPLICATION_JUDGE_PROFILE='{
+  "profile_id": "claude-judge",
+  "configuration_version": "judge.v1",
+  "credential_ref": "claude-judge-key",
+  "force_judge_call": true
+}'
+
+# Or pin this application to the deterministic tier, whatever the request says.
+export FACTLAMA_APPLICATION_JUDGE_PROFILE=off</code></pre></div>
+      <p class="prose">The SDK applies that setting to both <code>verify()</code> and <code>submit_verification()</code>, with a fixed precedence worth knowing before you debug a request that did not do what you expected:</p>
+      <div class="table-wrap" role="region" aria-label="Judge profile precedence" tabindex="0"><table>
+        <thead><tr><th scope="col">Setting</th><th scope="col">What the SDK sends</th></tr></thead>
+        <tbody>
+          <tr><td>unset</td><td>Nothing is added. Your request's own judge fields pass through exactly as written.</td></tr>
+          <tr><td><code>off</code></td><td><code>disable_judge_call: true</code>, overriding any judge fields on the request. Use it to hold one application on the local tier while others use a judge.</td></tr>
+          <tr><td>A profile reference</td><td><code>judge_profile</code>, plus <code>force_judge_call: true</code> only when the setting asks for it and the request has not already set that field.</td></tr>
+          <tr><td>A profile reference, but the request already carries <code>judge_profile</code> or <code>disable_judge_call: true</code></td><td>Nothing is added. An explicit per-request choice wins over the environment default.</td></tr>
+          <tr><td>Anything else</td><td><code>FactLamaConfigError</code> at the call, before any request is sent &mdash; unless the request already made one of the explicit choices above, which is decided first and short-circuits parsing. Each field must be 1&ndash;128 characters of letters, digits, dots, underscores, or hyphens, starting with a letter or digit; no other keys are accepted.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="prose">Requesting a judge is not the same as getting one. The request is subject to the application's approved routing policy, the profile's registration and qualification state, credential resolution, and budget authorization &mdash; and when any of those is missing, the evaluation still completes on the local tier and returns HTTP 200 with a verdict. A public checkout sending <code>force_judge_call: true</code> gets exactly that: a routed verdict with <code>judge_routing.mode</code> of <code>DETERMINISTIC_ONLY</code>, <code>reason</code> of <code>OPERATOR_DISABLED</code>, and no judge attempt. That is the designed behaviour, not an error to retry.</p>
+      <h4 id="judge-evidence">Confirm which tier decided</h4>
+      <p class="prose">Assert on provenance, not on the HTTP status. The thing to check is subtler than &ldquo;was there a completed attempt&rdquo;, because the local evaluator records an attempt too: on the default path <code>provenance.attempts</code> holds one entry with <code>provider_id: "rule-based"</code>, no <code>profile_id</code>, no <code>model_id</code>, and <code>outcome: "COMPLETED"</code>. An external judge attempt is the one that names the profile it was dispatched to.</p>
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Python</span><span class="snippet-role">prove a judge ran, and which model it was</span></div><pre><code data-lang="python">provenance = result["provenance"]
+
+# Absent on the default path; present once ADR-026 selective routing is active.
+# mode is DETERMINISTIC_ONLY, ESCALATE_ON_FINDING or FORCE_LLM, and reason
+# explains it -- OPERATOR_DISABLED means the deployment has no judge wired.
+routing = provenance.get("judge_routing")
+coverage = provenance.get("judge_coverage")  # NOT_REQUIRED, COMPLETE, INCOMPLETE
+
+# A judge dispatch names its profile. The local evaluator's attempt does not,
+# so this stays empty on a deployment without a provisioned judge.
+judged = [
+    attempt
+    for attempt in provenance.get("attempts", [])
+    if attempt.get("profile_id") and attempt.get("outcome") == "COMPLETED"
+]
+
+if judged:
+    for attempt in judged:
+        # Pin the exact model in your assertion: a profile that moved to
+        # another model is a different evaluator, not the same one upgraded.
+        print("judged by", attempt["provider_id"], attempt["model_id"],
+              "qualification", attempt["qualification_status"])
+    if coverage == "INCOMPLETE":
+        print("some eligible claims were not judged")
+else:
+    reason = (routing or {}).get("reason")
+    print("local tier only:", reason or "no selective routing on this deployment")
+    print("evaluator:", provenance["evaluator_id"], provenance["evaluator_version"])</code></pre></div>
+      <p class="prose">Two fields are worth asserting on beyond the presence of a judge. <code>qualification_status</code> tells you whether the model that answered had passed qualification &mdash; an <code>UNQUALIFIED</code> judgment is still returned, and the local evaluator always reports <code>UNQUALIFIED</code> because it has no pinned model. And <code>judge_coverage</code> of <code>INCOMPLETE</code> means some eligible claims fell back to the local tier mid-evaluation, usually on budget exhaustion, so the result mixes tiers.</p>
+      <p class="prose">For a durable evaluation with its own event, use <code>submit_verification(request, idempotency_key=...)</code> and poll <code>get_verification_job(job_id)</code>; a job's <code>FAILED</code> state is an operational failure, distinct from an evaluation that completed with an abstention. Carry the original <code>application_context_version</code> into every retry and re-evaluation so a later comparison attributes a change to the right revision.</p>
+      <p class="source"><a href="#judges">Provisioning a judge</a><a href="#configuration">Request fields and bounds</a><a href="#adr-026">Selective judges</a></p>
     </section>
 
     <section class="chapter" id="api">
@@ -406,7 +603,7 @@ finally:
       <h4>Request and response fields</h4>
       <p class="prose">Supply <code>schema_version</code>, <code>request_id</code>, <code>project_id</code>, <code>application_id</code>, and <code>answer</code>. Optional fields include <code>question</code>, explicit <code>claims</code>, <code>evidence</code>, <code>citations</code>, <code>instructions</code>, <code>tool_executions</code>, <code>policy</code>, <code>mode</code> (<code>FAST</code>, <code>STANDARD</code>, <code>DEEP</code>), and correlation and revision fields. A result carries the <code>evaluation_id</code>, status, verdict, claims, scores, violations, usage summary, and provenance. ADR-023 adds <code>policy_decision</code> where applicable. See the <a href="#quickstart">synchronous example</a> for a complete minimal request.</p>
       <h4>Submit and follow a durable job</h4>
-      <div class="snippet"><div class="snippet-bar">Terminal · asynchronous verification</div><pre><code>curl --fail-with-body -sS http://localhost:8000/v0.1/verification-jobs \
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Terminal</span><span class="snippet-role">asynchronous verification</span></div><pre><code data-lang="bash">curl --fail-with-body -sS http://localhost:8000/v0.1/verification-jobs \
   -H 'Authorization: Bearer demo-key' \
   -H 'Content-Type: application/json' \
   -H 'Idempotency-Key: handbook-job-001' \
@@ -459,7 +656,7 @@ curl --fail-with-body -sS \
       <tr><td class="method">POST</td><td><code>/v0.1/ai/logs/search</code></td><td>Authorized, bounded literal message search with scan coverage.</td></tr>
       </tbody></table></div>
       <p class="prose">Use <code>since</code> and <code>until</code> for supported GET windows, and scope with <code>project_id</code> and <code>application_id</code> where supported. Treat pagination cursors as opaque and preserve the endpoint's filter rules. The log POST routes use their JSON request schemas. Health endpoints <code>GET /health/live</code> and <code>GET /health/ready</code> are available on the API processes.</p>
-      <div class="snippet"><div class="snippet-bar">Terminal · read evaluation metadata</div><pre><code>curl --fail-with-body -sS \
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Terminal</span><span class="snippet-role">read evaluation metadata</span></div><pre><code data-lang="bash">curl --fail-with-body -sS \
   -H 'Authorization: Bearer demo-key' \
   'http://localhost:8002/v0.1/ai/evaluations?project_id=demo-project&amp;application_id=demo-app'</code></pre></div>
       <h3>Errors and retries</h3>
@@ -636,11 +833,11 @@ curl --fail-with-body -sS \
       <h3>Application configuration takes precedence</h3>
       <ol class="prose">
         <li>Pass an explicit profile in the verification request. The published SDK forwards the judge fields you set on the request itself and adds nothing else.
-          <p class="prose"><strong>Not yet in the published SDK.</strong> <code>FACTLAMA_APPLICATION_JUDGE_PROFILE</code> is read by the Reliability service, not by the SDK client. Setting it in your application's environment adds no judge fields to an SDK request, and setting it to <code>off</code> adds no disable flag &mdash; an onboarding audit captured the outgoing requests from both <code>verify()</code> and <code>submit_verification()</code> and confirmed this against the released client. Set <code>judge_profile</code>, <code>force_judge_call</code> and <code>disable_judge_call</code> explicitly on the request until the client-side reader ships.</p></li>
+          <p class="prose">The SDK client reads <code>FACTLAMA_APPLICATION_JUDGE_PROFILE</code> from your application's environment and translates it into these request fields on both <code>verify()</code> and <code>submit_verification()</code>, so selecting a judge is a deployment change rather than a code change. An explicit field on the request wins over the environment default, and <code>off</code> wins over both. <a href="#integrate">Use FactLama in your application</a> gives the accepted forms, the full precedence order, and the provenance check that proves which tier actually decided.</p></li>
         <li>Pass the reference as <code>judge_profile</code>. An omitted reference allows a qualified Reliability default from <code>FACTLAMA_RELIABILITY_DEFAULT_JUDGE_PROFILE</code> when policy permits. A supplied invalid or disallowed reference stops selection with a typed outcome.</li>
         <li>Register the exact scoped provider and endpoint, pinned model, supported options, prompt and verdict schema revisions, output limit, deadline, and approved credential alias on the deployment side.</li>
       </ol>
-      <div class="snippet"><div class="snippet-bar">JSON · keys to add to a verification request after release approval</div><pre><code>{
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">JSON</span><span class="snippet-role">keys to add to a verification request after release approval</span></div><pre><code data-lang="json">{
   "force_judge_call": true,
   "application_context_version": "support-context.v7",
   "judge_profile": {
@@ -712,7 +909,7 @@ curl --fail-with-body -sS \
       </ul>
       <h3>Read and search through Query</h3>
       <p class="prose">Set the example's <code>FACTLAMA_LOG_API_KEY</code> shell variable to a credential granted in your deployed log profile. Replace the example window with one containing your logs. The list and search share the window and scoped filters.</p>
-      <div class="snippet"><div class="snippet-bar">Terminal · list metadata, then search with explicit authorization</div><pre><code>curl --fail-with-body -sS http://localhost:8002/v0.1/ai/logs/list \
+      <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Terminal</span><span class="snippet-role">list metadata, then search with explicit authorization</span></div><pre><code data-lang="bash">curl --fail-with-body -sS http://localhost:8002/v0.1/ai/logs/list \
   -H "Authorization: Bearer ${FACTLAMA_LOG_API_KEY}" \
   -H 'Content-Type: application/json' \
   --data-binary @- &lt;&lt;'JSON'
@@ -752,7 +949,7 @@ JSON</code></pre></div>
       <aside class="callout gated"><strong>Use the deployment operator procedure</strong><p>The single Compose stack includes an independent authority database. Log routes stay fenced until tenant and retirement configuration is enrolled, readiness is attested, and the authority issues a serving generation. Follow the runbook for evidence, restore, and role handoff.</p></aside>
       <details class="card"><summary>Start the deployment</summary>
         <p>From <code>factlama-deploy</code>, copy the complete environment template to <code>.env</code> and replace its public demo credentials. Start the single Compose stack and run the bootstrap. It prints the admitted generation. Set that value in <code>.env</code> before refreshing Collector and Query.</p>
-        <div class="snippet"><div class="snippet-bar">Terminal · single Compose stack</div><pre><code>cp .env.example .env
+        <div class="snippet"><div class="snippet-bar"><span class="snippet-lang">Terminal</span><span class="snippet-role">single Compose stack</span></div><pre><code data-lang="bash">cp .env.example .env
 docker compose --env-file .env -f docker-compose.yml up -d --build
 python3 bootstrap.py
 
@@ -907,11 +1104,90 @@ docker compose --env-file .env -f docker-compose.yml up -d \
   tools.hidden = false;
   updateFilter();
 
+  /* Highlighting is done here rather than with a vendored library so the page
+     stays one self-contained file. Each grammar is an ordered alternation: the
+     first branch to match a position wins, so a keyword inside a string or a
+     comment is never re-tokenised. Tokens are escaped on the way out, and a
+     grammar that throws leaves its block as plain text. */
+  const GRAMMARS = {
+    bash: [
+      ["c", /(?:^|(?<=\s))#[^\n]*/],
+      ["s", /'[^'\n]*'|"(?:[^"\\\n]|\\.)*"/],
+      ["k", /(?:^|(?<=[|&;(]\s?))\s*(?:curl|cp|cd|mkdir|git|docker|python3?|export|set|echo|sed|source)\b/],
+      ["y", /(?<=\s)--?[A-Za-z][\w-]*/],
+      ["n", /\b\d[\w.]*\b/],
+      ["p", /[|&;><\\$]/],
+    ],
+    python: [
+      ["c", /#[^\n]*/],
+      ["s", /[rbf]{0,2}(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')/],
+      ["k", /\b(?:import|from|as|def|class|return|if|elif|else|for|while|in|not|and|or|is|with|try|except|finally|raise|assert|lambda|yield|pass|break|continue|None|True|False|async|await|global|del)\b/],
+      ["n", /\b\d[\w.]*\b/],
+      ["y", /\b[A-Z][A-Za-z0-9_]*\b/],
+      ["p", /[=+\-*/%<>!,:.()[\]{}]/],
+    ],
+    json: [
+      ["y", /"(?:[^"\\\n]|\\.)*"(?=\s*:)/],
+      ["s", /"(?:[^"\\\n]|\\.)*"/],
+      ["k", /\b(?:true|false|null)\b/],
+      ["n", /-?\b\d[\d.eE+-]*\b/],
+      ["p", /[{}[\],:]/],
+    ],
+  };
+
+  const escapeText = (text) => {
+    const node = document.createElement("span");
+    node.textContent = text;
+    return node.innerHTML;
+  };
+
+  const highlight = (source, grammar) => {
+    /* One sticky regex per grammar, branches in declared order. */
+    const pattern = new RegExp(
+      grammar.map(([, rule]) => "(" + rule.source + ")").join("|"),
+      "gy",
+    );
+    let out = "";
+    let at = 0;
+    while (at < source.length) {
+      pattern.lastIndex = at;
+      const match = pattern.exec(source);
+      if (!match) {
+        /* No token starts here; emit one character and advance. Scanning by
+           character rather than by search keeps the output a faithful
+           partition of the input, so nothing is dropped or reordered. */
+        out += escapeText(source[at]);
+        at += 1;
+        continue;
+      }
+      const which = match.findIndex((group, i) => i > 0 && group !== undefined);
+      const text = match[0];
+      out += '<span class="tok-' + grammar[which - 1][0] + '">' + escapeText(text) + "</span>";
+      at += text.length;
+    }
+    return out;
+  };
+
+  for (const code of document.querySelectorAll(".snippet code[data-lang]")) {
+    const grammar = GRAMMARS[code.dataset.lang];
+    if (!grammar) continue;
+    const source = code.textContent;
+    try {
+      const marked = highlight(source, grammar);
+      code.innerHTML = marked;
+      /* A grammar bug must never silently alter what a reader copies. */
+      if (code.textContent !== source) code.textContent = source;
+    } catch {
+      code.textContent = source;
+    }
+  }
+
   for (const snippet of document.querySelectorAll(".snippet")) {
     const bar = snippet.querySelector(".snippet-bar");
     const button = document.createElement("button");
-    const label = bar.textContent.trim();
+    const label = (bar.querySelector(".snippet-role") || bar).textContent.trim();
     button.type = "button";
+    button.className = "snippet-copy";
     button.textContent = "Copy";
     button.setAttribute("aria-label", "Copy " + label);
     bar.append(button);
