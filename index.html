@@ -370,7 +370,20 @@ try:
         "answer": answer,
         "evidence": [{"evidence_id": "e1", "content": answer}],
     })
-    print(result.result["evaluation_id"])
+      result_body = result.result
+      print(result_body["evaluation_id"])
+
+      # HTTP 200 and PASS do not mean a judge ran. Check the attempts.
+      provenance = result_body.get("provenance", {})
+      attempts = provenance.get("judge_attempts", [])
+      completed = [a for a in attempts if a.get("status") == "COMPLETED"]
+      print("effective mode:", provenance.get("effective_judge_mode"))
+      if completed:
+          print("judged by:", completed[0]["provider_id"], completed[0]["model_id"])
+      else:
+          # DETERMINISTIC_ONLY with OPERATOR_DISABLED and zero attempts means the
+          # deployment has no judge wired -- the verdict came from the local evaluator.
+          print("no external attempt:", provenance.get("judge_unavailable_reason"))
 finally:
     client.close()</code></pre></div>
       <p class="prose">For a trace with a durable evaluation event, use <code>submit_verification(request, idempotency_key=...)</code> with the authorized execution policy below, then poll <code>get_verification_job(job_id)</code>. The ordinary synchronous API returns the result directly. An opted-in InteractionStore capture is a separate write path. A collector outage affects telemetry delivery, while a failed verification call is reported to your application.</p>
@@ -466,7 +479,7 @@ curl --fail-with-body -sS \
       <tr><td>Request and job bounds</td><td><code>FACTLAMA_MAX_BODY_BYTES</code>, <code>FACTLAMA_JOB_DEADLINE_SECONDS</code>, <code>FACTLAMA_WORKER_LEASE_SECONDS</code>, <code>FACTLAMA_WORKER_MAX_ATTEMPTS</code></td><td>Bound admission, runtime, and retries. Tune alongside worker poll, backoff, and outbox settings.</td></tr>
       <tr><td>Telemetry bounds</td><td><code>FACTLAMA_OTLP_MAX_BODY_BYTES</code>, <code>FACTLAMA_OTLP_MAX_SPANS_PER_BATCH</code>, <code>FACTLAMA_OTLP_MAX_LOGS_PER_BATCH</code></td><td>Keep export batches inside Collector limits. Query has its own request deadlines, concurrency limits, and authenticated cursors.</td></tr>
       <tr><td>ADR-025 lifecycle</td><td><code>FACTLAMA_LOG_AUTHORITY_DATABASE_URL</code>, <code>FACTLAMA_LOG_AUTHORITY_DEPLOYMENT_ID</code>, <code>FACTLAMA_LOG_AUTHORITY_EXPECTED_GENERATION</code>, <code>FACTLAMA_SERVICE_SCOPE_BINDINGS</code></td><td>Identify the independent authority and serving generation, and attribute observed services to the correct stored scope. See log-specific keyrings, capture templates, and cursor/audit settings in the <a href="#logs">log chapter</a>.</td></tr>
-      <tr><td>ADR-026 judge selection</td><td><code>FACTLAMA_APPLICATION_JUDGE_PROFILE</code>, <code>FACTLAMA_RELIABILITY_DEFAULT_JUDGE_PROFILE</code></td><td>The Python SDK reads the application setting on verification calls. Reliability reads its separate default when no application profile is supplied. Trusted deployment assembly and release approval are also required.</td></tr>
+      <tr><td>ADR-026 judge selection <em>(read by the Reliability service, not by the SDK client)</em></td><td><code>FACTLAMA_APPLICATION_JUDGE_PROFILE</code>, <code>FACTLAMA_RELIABILITY_DEFAULT_JUDGE_PROFILE</code></td><td>The Python SDK reads the application setting on verification calls. Reliability reads its separate default when no application profile is supplied. Trusted deployment assembly and release approval are also required.</td></tr>
       </tbody></table></div>
       <p class="prose">Use environment-specific secret storage, TLS, separate tenant and workload credentials, and the appropriate capture policy. Health checks confirm process readiness. Feature-specific admission also depends on its authority, credentials, keys, and policy.</p>
       <h3>Every environment variable</h3>
@@ -610,6 +623,7 @@ curl --fail-with-body -sS \
 
     <section class="chapter" id="judges">
       <h2>Judges and budgets</h2>
+        <div class="callout gated"><strong>Not self-serve yet</strong><p>Everything in this chapter describes wiring that an <em>operator</em> provisions, not a setting you can switch on from a fresh checkout. A live external judge needs an operator-supplied deployment module, a qualified and release-approved model profile, resolvable credentials, and budget authorization. The profile shipped in <code>judge_runtime/profiles.example.json</code> is deliberately <code>UNAVAILABLE</code> and carries no approvals, so a public checkout that sends <code>force_judge_call: true</code> returns HTTP 200 and <code>PASS</code> with <code>DETERMINISTIC_ONLY</code>, <code>OPERATOR_DISABLED</code> and zero judge attempts &mdash; no external model is called. That is the expected result, not a misconfiguration. Read this chapter for what a provisioned deployment does; use the deterministic quickstart to evaluate FactLama today.</p></div>
       <div class="callout gated"><strong>ADR-026 release gate</strong><p>The local implementation includes adapters for OpenAI Responses, Anthropic Messages, and Google Gemini <code>generateContent</code>. Production metered enablement requires live qualification of the exact profiles, application-authority and identity evidence, coordinated CI pins, and independent release review.</p></div>
       <h3>Select judging deliberately</h3>
       <div class="table-wrap" role="region" aria-label="Judge routing modes" tabindex="0"><table>
@@ -621,7 +635,8 @@ curl --fail-with-body -sS \
       <p class="prose">A judge sees one claim at a time, the selected and approved supplied evidence, bounded task context such as an optional question, and the versioned assessment instructions and verdict schema. Reliability retains the baseline, actual selected evidence IDs and selection revision, attempted model and configuration, citation-validated judgment, and typed unavailability. Use evidence supplied for the original answer. Envelope overflow returns an unavailable stage.</p>
       <h3>Application configuration takes precedence</h3>
       <ol class="prose">
-        <li>Pass an explicit profile in the SDK request, or set <code>FACTLAMA_APPLICATION_JUDGE_PROFILE</code> in the application's environment. Use a JSON profile reference with optional <code>force_judge_call</code>, or <code>off</code> to disable judging.</li>
+        <li>Pass an explicit profile in the verification request. The published SDK forwards the judge fields you set on the request itself and adds nothing else.
+          <p class="prose"><strong>Not yet in the published SDK.</strong> <code>FACTLAMA_APPLICATION_JUDGE_PROFILE</code> is read by the Reliability service, not by the SDK client. Setting it in your application's environment adds no judge fields to an SDK request, and setting it to <code>off</code> adds no disable flag &mdash; an onboarding audit captured the outgoing requests from both <code>verify()</code> and <code>submit_verification()</code> and confirmed this against the released client. Set <code>judge_profile</code>, <code>force_judge_call</code> and <code>disable_judge_call</code> explicitly on the request until the client-side reader ships.</p></li>
         <li>Pass the reference as <code>judge_profile</code>. An omitted reference allows a qualified Reliability default from <code>FACTLAMA_RELIABILITY_DEFAULT_JUDGE_PROFILE</code> when policy permits. A supplied invalid or disallowed reference stops selection with a typed outcome.</li>
         <li>Register the exact scoped provider and endpoint, pinned model, supported options, prompt and verdict schema revisions, output limit, deadline, and approved credential alias on the deployment side.</li>
       </ol>
@@ -634,7 +649,7 @@ curl --fail-with-body -sS \
     "credential_ref": "support-provider-key"
   }
 }</code></pre></div>
-      <p class="prose">The SDK applies the application setting when you call <code>verify()</code> or <code>submit_verification()</code>. The profile reference has three fields. The SDK sends any requested force flag separately. Credentials resolve server-side through an approved store. Trusted API and Worker startup factories assemble the same metered path using exact release approval, registered authority or grant issuer, egress and sanitization, verifiable rendered limits, and pricing.</p>
+        <p class="prose">Set these fields on the request you pass to <code>verify()</code> or <code>submit_verification()</code>; the published client forwards them unchanged and adds nothing from the environment. The profile reference has three fields, and a requested force flag travels separately from it. Credentials resolve server-side through an approved store. Trusted API and Worker startup factories assemble the same metered path using exact release approval, registered authority or grant issuer, egress and sanitization, verifiable rendered limits, and pricing.</p>
       <div class="table-wrap" role="region" aria-label="Registered provider options" tabindex="0"><table>
         <thead><tr><th scope="col">Provider</th><th scope="col">Registered endpoint profile</th><th scope="col">Typed options to qualify for the pinned model</th></tr></thead><tbody>
           <tr><td>OpenAI</td><td><code>OPENAI_RESPONSES</code></td><td><code>response_mode: JSON_SCHEMA</code> and optional <code>reasoning_effort</code>.</td></tr>
