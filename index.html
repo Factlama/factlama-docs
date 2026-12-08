@@ -9,7 +9,14 @@
      root, which a project Pages site under /factlama-docs/ cannot serve. -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="FactLama's product philosophy, architecture, API reference, operations and architecture decisions.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="logo.png">
 <title>FactLama Handbook</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="FactLama Handbook">
+<meta property="og:description" content="Check AI answers against evidence, then trace what happened across generation, retrieval, tools, and verification.">
+<meta property="og:url" content="https://factlama.github.io/factlama-docs/">
+<meta property="og:image" content="https://factlama.github.io/factlama-docs/logo.png">
 <style>
 :root{color-scheme:light;--paper:#f7f6ef;--card:#fffef9;--ink:#162a28;--muted:#4e6460;--line:#d5dfd8;--green:#166755;--dark:#172f2f;--cyan:#9dedcc;--soft:#e6f0e9;--gold:#795215;--gold-bg:#f8eed4;--code:#183231;--heading:Georgia,"Times New Roman",serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
@@ -39,8 +46,9 @@ img{max-width:100%}
 .topbar a{color:inherit;text-decoration:none}
 .topbar a:hover,.topbar a:focus-visible{color:var(--cyan)}
 .top-inner{max-width:1440px;margin:auto;min-height:4.15rem;display:flex;align-items:center;justify-content:space-between;gap:1.25rem;padding:.65rem clamp(1rem,4vw,3.4rem)}
+.hero-logo{width:4rem;height:4rem;display:block;border-radius:14px;background:#fff;margin:0 0 1rem}
 .wordmark{font-weight:750;font-size:1.12rem;letter-spacing:-.035em;display:flex;align-items:center;gap:.7rem}
-.mark{width:1.2rem;height:1.2rem;border:2px solid var(--cyan);transform:rotate(45deg);display:inline-grid;place-items:center;border-radius:3px}
+.mark{width:1.95rem;height:1.95rem;flex:none;display:block;border-radius:7px;background:#fff}
 .mark::after{content:"";width:.35rem;height:.35rem;background:var(--cyan);border-radius:1px}
 .top-links{display:flex;flex-wrap:wrap;gap:.45rem 1.15rem;font-size:.84rem}
 .hero{background:var(--dark);color:#f5f8eb}
@@ -166,6 +174,7 @@ figure{margin:1.2rem 0}
   .topbar,.hero-links,.sidebar,.mobile-nav,.snippet button,.adr-tools,.footer{display:none!important}
   .shell,.hero-inner{display:block;padding:0}
   .hero,body,.snippet{background:white;color:#151515;box-shadow:none}
+  .hero-logo{border:1px solid #bbb}
   .paths{grid-template-columns:minmax(0,1fr)}
   .path,.path.judged{background:white;border-color:#999;break-inside:avoid}
   .snippet-lang{background:#e6f0e9;color:#151515}
@@ -185,7 +194,7 @@ figure{margin:1.2rem 0}
 <a class="skip" href="#main">Skip to documentation</a>
 <header class="topbar">
     <div class="top-inner">
-      <a class="wordmark" href="#top" aria-label="FactLama handbook home"><span class="mark" aria-hidden="true"></span>FactLama</a>
+      <a class="wordmark" href="#top" aria-label="FactLama handbook home"><img class="mark" src="logo.png" alt="" width="256" height="256" decoding="async">FactLama</a>
       <nav class="top-links" aria-label="Primary">
         <a href="#architecture">Architecture</a><a href="#api">API</a><a href="#decisions">ADR index</a>
       </nav>
@@ -194,6 +203,7 @@ figure{margin:1.2rem 0}
   <div class="hero">
     <div class="hero-inner">
       <div>
+        <img class="hero-logo" src="logo.png" alt="" width="256" height="256">
         <p class="kicker">Product and engineering handbook</p>
         <h1>FactLama</h1>
         <p class="hero-lede">Check AI answers against evidence, then trace what happened across generation, retrieval, tools, and verification.</p>
