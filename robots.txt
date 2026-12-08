@@ -1,0 +1,10 @@
+# The FactLama handbook is a reviewer preview, shared by link rather than
+# announced. Keeping it out of search results is enforced by the
+# "noindex, nofollow" meta tag in index.html, not by this file: GitHub Pages
+# serves a project site under /factlama-docs/, so this file is published at
+# /factlama-docs/robots.txt, and crawlers only honour robots.txt at the host
+# root (https://factlama.github.io/robots.txt). That root is owned by an
+# organisation Pages repository that does not exist, so it cannot be set.
+# This file records the intent and covers crawlers that do fetch per-path.
+User-agent: *
+Disallow: /

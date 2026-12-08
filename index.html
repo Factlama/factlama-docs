@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Reviewer preview: the handbook is shared by link while its gaps are being
+     worked through, so it should not appear in search results. This tag is the
+     control that actually applies -- robots.txt is only honoured at the host
+     root, which a project Pages site under /factlama-docs/ cannot serve. -->
+<meta name="robots" content="noindex, nofollow">
 <meta name="description" content="FactLama's product philosophy, architecture, API reference, operations and architecture decisions.">
 <title>FactLama Handbook</title>
 <style>
